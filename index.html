@@ -666,7 +666,7 @@ const SITE='https://xdnido.github.io/step-pets/';
 const script=code=>`// Pixel pets widget. The code below is private: don't share this script.
 const CODE = "${code}";
 const fm0 = FileManager.local(), file0 = fm0.joinPath(fm0.documentsDirectory(), "pixel-pets.js"); let src = "";
-try { const r = new Request("${SITE}widget/pet.js?t=" + Math.floor(Date.now() / 36e5)); r.timeoutInterval = 12; const t = await r.loadString(); if (r.response.statusCode === 200 && t.includes("END OF PET WIDGET")) { src = t; fm0.writeString(file0, t); } } catch (e) {}
+try { const r = new Request("${SITE}widget/pet.js?t=" + Math.floor(Date.now() / 6e4)); r.timeoutInterval = 12; const t = await r.loadString(); if (r.response.statusCode === 200 && t.includes("END OF PET WIDGET")) { src = t; fm0.writeString(file0, t); } } catch (e) {}
 if (!src && fm0.fileExists(file0)) src = fm0.readString(file0);
 if (src) await eval("(async () => {" + src + "\\n})()");
 else { const w = new ListWidget(); w.addText("No connection. Your pet will be back soon."); if (config.runsInWidget) Script.setWidget(w); else await w.presentSmall(); Script.complete(); }
@@ -845,7 +845,7 @@ $('forgot').onclick=async()=>{ const email=$('email').value.trim(); if(!email||!
 
 addEventListener('pagehide',()=>flush());
 // a phone can keep an old copy of the game open for days: look for a newer one and load it, at a moment that disturbs nothing
-const VERSION='74eca5b0e2'; let looked=Date.now();
+const VERSION='2d6523f97b'; let looked=Date.now();
 async function renew(){
   if(!cloud||Date.now()-looked<6e4) return; looked=Date.now();
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text(), v=t.match(/const VERSION='([^']+)'/)?.[1]; if(!v||v===VERSION||sessionStorage.getItem('renewed')===v) return;

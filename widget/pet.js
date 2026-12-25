@@ -3,15 +3,19 @@ const SITE = "https://xdnido.github.io/step-pets/", API = "https://jsckmldiovcrj
 const fm = FileManager.local(), dir = fm.joinPath(fm.documentsDirectory(), "pixel-pets"); if (!fm.fileExists(dir)) fm.createDirectory(dir);
 const KINDS = ["Fox","Bunny","Cat","Frog","Penguin","Owl","Hedgehog","Axolotl","Dragon","Deer"], STAGES = ["Baby","Kid","Teen","Adult","Legend"];
 const fam = config.widgetFamily || "small";
+// How far the last run came, sent along with the next one (never the name or the code). It shows where a blank widget stopped.
+const V = "w4", stageFile = fm.joinPath(dir, `stage-${config.runsInWidget ? "widget" : "app"}.txt`); let before = "first"; try { if (fm.fileExists(stageFile)) before = fm.readString(stageFile); } catch (e) {}
+const stage = t => { try { fm.writeString(stageFile, `${V} ${fam} ${t}`); } catch (e) {} }; stage("started");
 
 // ----- the pet, from the server or from the last time it worked -----
 const saved = fm.joinPath(dir, "pet.json"); let pet = null, bad = "";
 try {
-  const r = new Request(API); r.method = "POST"; r.timeoutInterval = 12; r.headers = { "apikey": KEY, "Content-Type": "application/json" }; r.body = JSON.stringify({ code: CODE });
+  const r = new Request(API); r.method = "POST"; r.timeoutInterval = 12; r.headers = { "apikey": KEY, "x-client-info": `pet-${V}/${fam} last: ${before}`.replace(/[^\x20-\x7e]/g, "?").slice(0, 160), "Content-Type": "application/json" }; r.body = JSON.stringify({ code: CODE });
   const got = JSON.parse(await r.loadString()); if (got && got.state && got.state.v !== 2) bad = "Open the game once first"; else if (got && got.state) { pet = got; fm.writeString(saved, JSON.stringify(got)); } else if (got === null) bad = "Copy the script again from the game";
 } catch (e) { bad = "No connection"; }
 if (!pet && bad === "No connection" && fm.fileExists(saved)) pet = JSON.parse(fm.readString(saved));
 
+stage("got pet " + (pet ? "yes" : bad));
 // ----- let the time since the last save go by, with the same rules as the game -----
 const FAST = 10, need = l => l <= FAST ? 100 * l : 100 * FAST + 300 * (l - FAST), levelOf = t => { let l = 0; while (t >= need(l + 1)) l++; return l; };
 const formOf = l => l >= 10 ? 4 : l >= 5 ? 3 : l >= 3 ? 2 : l >= 1 ? 1 : 0;
@@ -43,7 +47,7 @@ const home = async () => {
   const S = screen >= 926 ? 170 : screen >= 896 ? 169 : screen >= 840 ? 158 : screen >= 780 ? 155 : screen >= 667 ? 148 : 141, k1 = S / 160;   // the short side of a widget, in points
   w.backgroundColor = new Color("#2a2466"); w.setPadding(10, 12, 9, 12); let missing = "";
   try { w.backgroundImage = await picture(`bg2-${s && s.asleep ? "bed" : s ? s.place : "winter"}-${size}`); } catch (e) { missing = "Pictures are on their way"; }
-  let body = null, bw = 0, bh = 0;
+  stage("background " + (missing ? "failed" : "ok")); let body = null, bw = 0, bh = 0;
   try {
     if (!s || !s.hatched) { body = await picture("egg"); bw = 66; bh = 49; }
     else {
@@ -52,7 +56,8 @@ const home = async () => {
       if (s.hat) d.drawImageInRect(await picture(`hat-${s.hat}-${Math.max(4, a[2])}`), new Rect((a[0] - 30) * 3 - x0, (a[1] + 2 - 40) * 3 - y0, 180, 168));
       body = d.getImage(); bw = (a[5] - x0) / 3; bh = (a[6] - y0) / 3;
     }
-  } catch (e) { missing = "Pictures are on their way"; }
+  } catch (e) { missing = "Pictures are on their way"; stage("pet picture " + e); }
+  if (body) stage("pet picture ok");
   const show = (to, z, room, wide) => { if (!body) return; const q = Math.min(z, room / bh, wide / bw), e = to.addImage(body); e.imageSize = new Size(Math.round(bw * q), Math.round(bh * q)); return e; };
   const bars = s && s.hatched ? [["Food", s.full, "#ff6b86"], ["Clean", s.clean, "#6fd3ff"], ["Rest", s.energy, "#ffe066"]] : s ? [["Warmth", Math.min(100, s.warm / 3), "#ffb14d"]] : [];
   const bar = (v, c, a) => { const d = canvas(a * 3, 18); d.setFillColor(new Color("#ffffff", .28)); d.fillRect(new Rect(0, 0, a * 3, 18)); d.setFillColor(new Color(v < 25 ? "#ff8a3d" : c)); d.fillRect(new Rect(0, 0, Math.round(a * 3 * Math.max(3, v) / 100), 18)); return d.getImage(); };
@@ -77,8 +82,9 @@ const lock = () => {                                        // Lock Screen: word
   if (s && s.hatched) { const c = w.addText(`Food ${Math.round(s.full)}   Clean ${Math.round(s.clean)}`); c.font = Font.mediumRoundedSystemFont(12); c.lineLimit = 1; c.minimumScaleFactor = .7; }
 };
 try { fam.startsWith("accessory") ? lock() : await home(); }
-catch (e) { w = new ListWidget(); w.backgroundColor = new Color("#2a2466"); line(w, name, 15, white, true); line(w, sub, 11, soft); const t = w.addText("Problem: " + e); t.font = Font.systemFont(10); t.textColor = red; }
+catch (e) { stage("error " + e); w = new ListWidget(); w.backgroundColor = new Color("#2a2466"); line(w, name, 15, white, true); line(w, sub, 11, soft); const t = w.addText("Problem: " + e); t.font = Font.systemFont(10); t.textColor = red; }
+let failed = ""; try { failed = fm.readString(stageFile).includes("error") ? "with error" : ""; } catch (e) {}
 w.url = SITE; w.refreshAfterDate = new Date(Date.now() + 10 * 6e4);
 if (config.runsInWidget) Script.setWidget(w); else await w.presentSmall();
-Script.complete();
+stage("finished " + (w.backgroundImage ? "bg " : "nobg ") + failed); Script.complete();
 // END OF PET WIDGET
