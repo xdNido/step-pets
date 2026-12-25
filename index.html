@@ -74,7 +74,7 @@ canvas{image-rendering:pixelated;display:block}.dim{color:var(--dim);font-size:1
     <p id="copied" role="status"></p><label for="scriptBox">Your script, if the copy button doesn’t work</label><textarea id="scriptBox" readonly rows="4" spellcheck="false"></textarea>
     <p class="dim">The script has your own private code. Anyone who has it can see how your pet is doing, but can’t change anything. Friends copy their own script from their own game. The iPhone decides when the widget updates, often every 15 to 30 minutes.</p></div>
   <div id="tab-grow" hidden>
-    <ul><li><b>Time:</b> every level takes about 10 minutes, as long as there is food in the belly. A full belly lasts 30 minutes, also while you are away.</li><li><b>Feeding:</b> every berry fills the belly and gives extra growth.</li><li><b>Berries:</b> a new one ripens every 5 minutes. The basket holds 10.</li><li><b>An empty belly</b> makes your pet sleepy and stops its growth. It never dies or loses levels.</li><li><b>Bath:</b> a clean pet grows 50% faster, and a bath when it needs one gives 5 coins. A filthy pet grows at half speed.</li><li><b>Bed:</b> a full nap when it is tired makes the next level come about 2 minutes sooner. It takes up to a minute, also while the game is closed.</li><li><b>Attention:</b> after 2 hours alone your pet gets angry. It won’t play games, and it grows at half speed until you have cared for it three times. Put it to bed before you leave, and it stays calm for 10 hours.</li><li><b>After level 10</b> life is calmer: hunger, dirt, sleep, berries and levels all slow down.</li></ul>
+    <ul><li><b>Your pet grows only when you care for it.</b> Time alone does nothing. A level takes 100 growth.</li><li><b>Feeding:</b> 10 growth for every berry. It also fills the belly.</li><li><b>Petting:</b> 3 growth, once a minute. You can pet as often as you like.</li><li><b>Minigames:</b> 5 to 12 growth, more for a better score.</li><li><b>Bath:</b> a clean pet gets 50% more growth from everything, and a filthy one only half. A bath when it needs one gives 5 coins.</li><li><b>Bed:</b> a full nap when it is tired gives 5 coins. It takes up to a minute, also while the game is closed.</li><li><b>Berries:</b> a new one ripens every 5 minutes. The basket holds 10, and a full belly lasts 30 minutes.</li><li><b>An empty belly</b> makes your pet sleepy and sad. It never dies or loses levels.</li><li><b>Attention:</b> after 2 hours alone your pet gets angry. It won’t play games, and it gets half the growth until you have cared for it three times. Put it to bed before you leave, and it stays calm for 10 hours.</li><li><b>After level 10</b> a level takes 300 growth, and hunger, dirt, sleep and berries slow down.</li></ul>
     <div id="tests"><p class="dim" style="margin-top:14px">Test buttons, for trying the game without waiting. They are only in this test version.</p>
       <div class="row"><button class="hot" id="levelUp">Next level</button><button data-hours="2">+2 hours</button><button data-hours="8">+8 hours</button><button data-hours="24">+1 day</button><button class="plain" id="refill">Fill basket</button><button class="plain" id="messy">Dirty and tired</button><button class="plain" id="cross">Make it angry</button></div></div>
     <button class="hot" id="toWidget" style="margin-top:14px;width:100%" hidden>Home Screen widget</button>
@@ -412,16 +412,17 @@ const PLACES=[['winter','Winter',0],['meadow','Meadow',80],['beach','Beach',100]
 // ----- how fast everything goes: change these numbers to tune the game -----
 const HATCH=300, TAP=5;                                      // an egg needs 300 seconds; every tap saves 5
 const FAST=10;                                               // up to this level everything goes quickly
-const need=l=>l<=FAST?100*l:100*FAST+7200*(l-FAST);          // growth points: 100 a level (about 10 minutes), then about half a day
-const PER_HOUR=500, PER_BERRY=8;                             // growth from time (only with food in the belly) and from a berry
+const need=l=>l<=FAST?100*l:100*FAST+300*(l-FAST);           // growth points: 100 a level, then 300
+const PER_BERRY=10, PER_PET=3, PET_WAIT=6e4;                 // growth comes only from care: a berry, a petting (counts once a minute) and a minigame
+const perGame=(k,score)=>score?Math.round(5+GAMES[k].coins(score)*.7):0;   // 5 to 12 points, more for a better score
 const BELLY=20, BASKET=10;                                   // a berry fills 20 of 100; the basket holds 10
 const HUNGER=()=>levelOf(st.total)<FAST?200:5;               // the belly loses this much an hour: a full one lasts 30 minutes, later 20 hours
 const RIPEN=()=>levelOf(st.total)<FAST?5*6e4:2*36e5;         // a new berry every 5 minutes, later every 2 hours
 const DIRT=()=>levelOf(st.total)<FAST?100:4, TIRED=()=>levelOf(st.total)<FAST?70:5, NAP=6000;   // clean and energy lost an hour; a full nap takes a minute
-const SHINE=60, FILTHY=15;                                   // at least this clean: 50% faster growth; dirtier than this: half speed
+const SHINE=60, FILTHY=15;                                   // at least this clean: care gives 50% more growth; dirtier than this: half
 const LONELY=2*36e5, TUCKED=10*36e5;                         // angry after 2 hours without attention, or 10 hours if it was put to bed
 const speed=()=>(st.clean>=SHINE?1.5:st.clean<FILTHY?.5:1)*(st.angry?.5:1);
-const CARE=70;                                               // a bath or a nap that starts below this makes the next level come sooner
+const CARE=70;                                               // a bath or a full nap that starts below this gives 5 coins
 const levelOf=t=>{ let l=0; while(t>=need(l+1)) l++; return l; };
 const stageOf=t=>formOf(levelOf(t));
 
@@ -432,7 +433,7 @@ document.querySelectorAll('[data-ic]').forEach(e=>{ const c=icon(e.dataset.ic), 
 let mem={}, me=null, st=null, sb=null, dirty=false, saving=false, timer=0;
 const box={ get(){ try{ return JSON.parse(localStorage.getItem('steppets')||'null')||mem }catch{ return mem } }, set(v){ mem=v; try{ localStorage.setItem('steppets',JSON.stringify(v)) }catch{} } };
 const clock=()=>Date.now()+(st?.shift||0);
-const fresh=()=>({v:2,total:0,warm:0,full:60,coins:20,berries:5,clean:80,energy:80,asleep:false,napFrom:100,angry:0,tucked:false,seen:Date.now(),mood:70,day:null,own:['winter'],hat:'',place:'winter',name:'',hatched:false,gifts:['g1'],born:0,last:Date.now(),berryAt:Date.now(),shift:0});
+const fresh=()=>({v:2,total:0,warm:0,full:60,coins:20,berries:5,clean:80,energy:80,asleep:false,napFrom:100,angry:0,tucked:false,seen:Date.now(),mood:70,day:null,own:['winter'],hat:'',place:'winter',name:'',hatched:false,gifts:['g1'],born:0,petAt:0,last:Date.now(),berryAt:Date.now(),shift:0});
 function load(state){ const s=Object.assign(fresh(),upgrade(state)); if(state?.total!==undefined&&!state.gifts) s.gifts=[]; return s; }
 function gift(){ if(st.gifts.includes('g1')) return false; st.gifts.push('g1'); st.coins+=100; return true; }
 function upgrade(s){                                          // saves from the walking version keep their level, pet and things
@@ -479,18 +480,21 @@ function pass(){                                               // lets the time 
   const rip=RIPEN(), hun=HUNGER(); if(st.berries>=BASKET) st.berryAt=t; else { const k=Math.min(BASKET-st.berries,Math.floor((t-st.berryAt)/rip)); if(k>0){ st.berries+=k; st.berryAt=st.berries>=BASKET?t:st.berryAt+k*rip; news=true; } }
   if(st.seen>t) st.seen=t; if(!st.angry&&t-st.seen>(st.tucked?TUCKED:LONELY)){ st.angry=3; st.mood=Math.min(st.mood,25); news=true; }
   const hrs=ms/36e5, eaten=Math.min(hrs,st.full/hun); st.full=Math.max(0,st.full-hrs*hun);
-  let points=0; { const c0=st.clean, d=DIRT(), parts=Math.max(1,Math.min(80,Math.ceil(eaten*120))); for(let i=0;i<parts;i++){ st.clean=Math.max(0,c0-d*eaten*(i+.5)/parts); points+=PER_HOUR*eaten/parts*speed(); } st.clean=c0; }
   st.mood=Math.max(20,st.mood-(hrs-eaten)*4-eaten*.6);
   st.clean=Math.max(0,st.clean-hrs*DIRT()); let up=hrs;
   if(st.asleep){ const rest=Math.min(hrs,(100-st.energy)/NAP); st.energy+=rest*NAP; up=hrs-rest; if(st.energy>=99.9){ st.energy=100; wake(true); news=true; } }
   if(!st.asleep) st.energy=Math.max(0,st.energy-up*TIRED()); st.mood=Math.max(20,st.mood-hrs*((st.clean<=10)+(st.energy<=10))*6);
-  if(grow(points)) news=true; return news;
+  return news;
+}
+function earn(points,wait){                                    // growth for care; a new level waits until the animation is over
+  const v=points*speed(), id=me.id, up=st.total+v>=need(levelOf(st.total)+1); if(!v) return 0;
+  if(up&&wait) setTimeout(()=>{ if(me?.id===id){ grow(v); save(); show(); } },wait); else grow(v); return Math.round(v);
 }
 
 function care(){                                               // every kind of attention counts; an angry pet needs three
   st.seen=clock(); st.tucked=false; if(!st.angry) return; st.angry--; if(st.angry) talk(['Hmpf! One more time.','Hmpf! Where were you?'][st.angry-1]); else { st.mood=Math.max(st.mood,65); talk('Okay… I forgive you!'); burst(12,'heart'); } show();
 }
-function wake(rested){ st.asleep=false; if(rested){ st.day.slept=(st.day.slept||0)+1; st.mood=Math.min(100,st.mood+15); const late=st.napFrom<CARE; talk('Good morning! I feel great'); if(late) setTimeout(()=>{ if(st&&!$('pop').open){ grow(PER_BERRY*2); save(); show(); } },1200); } }
+function wake(rested){ st.asleep=false; if(rested){ st.day.slept=(st.day.slept||0)+1; st.mood=Math.min(100,st.mood+15); const late=st.napFrom<CARE; if(late) st.coins+=5; talk(late?'Good morning! +5 coins':'Good morning! I feel great'); } }
 
 // ---------- pop-ups and speech ----------
 let sayT=0; function talk(t){ $('say').textContent=t; $('say').hidden=false; clearTimeout(sayT); sayT=setTimeout(()=>$('say').hidden=true,3500); }
@@ -634,9 +638,9 @@ const span=ms=>{ const m=Math.max(1,Math.ceil(ms/6e4)); return m>=60?`${Math.flo
 function live(){                                               // the parts of the screen that change every second
   const h=st.hatched, l=levelOf(st.total), lo=need(l), hi=need(l+1), left=Math.max(0,Math.ceil(HATCH-st.warm)), big=h?'Day '+(Math.floor((clock()-st.born)/864e5)+1):Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
   $('today').textContent=big; $('today').style.setProperty('--fs',Math.floor(330/(.6*big.length))+'px'); $('dayLbl').textContent=(h?'together with '+st.name:'until your egg hatches')+(cloud?'':', tap to test');
-  $('bar').style.width=(h?Math.min(100,(st.total-lo)/(hi-lo)*100):Math.min(100,st.warm/HATCH*100))+'%'; $('next').textContent=h?(st.angry?'Angry! Give me attention':st.full<=0?'Hungry! Go to the kitchen':`Level ${l+1} in ${l>=FAST?Math.ceil((hi-st.total)/PER_HOUR/speed())+' h':span((hi-st.total)/PER_HOUR/speed()*36e5)}`):'Tap the egg to warm it up';
+  $('bar').style.width=(h?Math.min(100,(st.total-lo)/(hi-lo)*100):Math.min(100,st.warm/HATCH*100))+'%'; $('next').textContent=h?(st.angry?'Angry! Give me attention':st.full<=0?'Hungry! Go to the kitchen':`Level ${l+1}: ${Math.floor((st.total-lo)/(hi-lo)*100)}% there`):'Tap the egg to warm it up';
   $('game').classList.toggle('in',inHouse()); const M={out:st.mood,kitchen:st.full,bath:st.clean,bed:st.energy}, now0=h?room:'out'; document.querySelectorAll('#rooms button').forEach(b=>{ const k=b.dataset.room; b.disabled=!h&&k!=='out'; b.setAttribute('aria-pressed',k===now0); b.classList.toggle('low',M[k]<30); b.querySelector('u i').style.width=(h?M[k]:0)+'%'; b.setAttribute('aria-label',`${{out:'Outside, mood',kitchen:'Kitchen, food',bath:'Bathroom, clean',bed:'Bedroom, energy'}[k]} ${Math.round(M[k])} of 100`); });
-  $('look').textContent=!h?'Surprise!':room==='kitchen'?(st.berries>=BASKET?'Basket full':`Berry in ${span(st.berryAt+RIPEN()-clock())}`):room==='bath'?(st.clean>=SHINE?'Sparkling: 50% faster':st.clean<FILTHY?'Filthy: half speed':'Wash me: 50% faster'):room==='bed'?(st.asleep?'Shhh, sleeping':st.energy<CARE?'Nap time!':'Wide awake'):st.clean<FILTHY?'Filthy: half speed':st.clean>=SHINE?'Clean: 50% faster':l<10?'New look':'';
+  $('look').textContent=!h?'Surprise!':room==='kitchen'?(st.berries>=BASKET?'Basket full':`Berry in ${span(st.berryAt+RIPEN()-clock())}`):room==='bath'?(st.clean>=SHINE?'Sparkling: 50% more growth':st.clean<FILTHY?'Filthy: half growth':'Wash me: 50% more growth'):room==='bed'?(st.asleep?'Shhh, sleeping':st.energy<CARE?'Nap time!':'Wide awake'):st.clean<FILTHY?'Filthy: half growth':st.clean>=SHINE?'Clean: 50% more growth':l<10?'New look':'';
   document.querySelectorAll('[data-act]').forEach(e=>e.hidden=e.dataset.act!==now0); $('actN').textContent=!h?'Play':{out:'Play',kitchen:`Feed ${st.berries}`,bath:'Wash',bed:st.asleep?'Wake':'Sleep'}[room]; $('act').disabled=!h||room==='kitchen'&&!st.berries;
 }
 function show(){
@@ -675,15 +679,15 @@ $('copyWidget').onclick=async()=>{ try{ await navigator.clipboard.writeText($('s
 const PURR={fox:'Yip yip!',bunny:'Boing!',cat:'Purrrr…',frog:'Ribbit!',penguin:'Honk honk!',owl:'Hoo-hoo!',hedgehog:'Squeak!',axolotl:'Blub blub!',dragon:'Rawr… purr!',deer:'Mew!'};
 function feedPet(){ pass(); if(newDay()) show(); if(!st.hatched||!st.berries||(A?.type==='feed'&&performance.now()-A.t<2800)) return; if(st.full>=95){ talk('I’m full! Save it for later.'); return; }
   st.berries--; st.full=Math.min(100,st.full+BELLY); st.day.fed++; st.day.top=Math.max(st.day.top||0,st.full); const H=new Date(clock()).getHours(), slot=H<12?0:H<18?1:2; st.day.times=[...new Set([...(st.day.times||[]),slot])]; st.mood=Math.min(100,st.mood+8);
-  go('feed',3600); talk(`${['Yummy!','More please!','Berry good!'][tick%3]} 1 minute faster`); care(); const id=me.id; setTimeout(()=>{ if(me?.id===id){ grow(PER_BERRY); save(); show(); } },st.total+PER_BERRY>=need(levelOf(st.total)+1)?2900:0); save(); show(); }
+  go('feed',3600); talk(`${['Yummy!','More please!','Berry good!'][tick%3]} +${earn(PER_BERRY,2900)} growth`); care(); save(); show(); }
 function goRoom(k){ if(!st.hatched||k===room) return; if(st.asleep){ st.asleep=false; save(); } room=k; bgOf=''; A=null; hand=null; bits=[]; pass(); show(); frame(); if(st.angry){ talk('Hmpf!'); return; } if(k==='kitchen') talk(st.full<50?'I’m hungry!':'Smells good!'); if(k==='bath') talk(st.clean<CARE?'Scrub me!':'Splish splash!'); if(k==='bed') talk(st.energy<CARE?'So sleepy…':'I’m not tired yet'); if(k==='out') talk('Fresh air!'); }
 function wash(){ if(A?.type==='wash') return; pass(); newDay(); go('wash',5000); A.from=st.clean; talk('Bubbles!'); }
-function washed(){ A.done=true; const late=A.from<CARE; st.clean=100; if(late) st.coins+=5; if(late||!st.day.washed) st.day.washed=(st.day.washed||0)+1; st.mood=Math.min(100,st.mood+(late?12:3)); talk(late?'So fresh! +5 coins':'All clean!'); care(); save(); show(); if(late) setTimeout(()=>{ if(st&&!$('pop').open){ grow(PER_BERRY); save(); show(); } },1300); }
+function washed(){ A.done=true; const late=A.from<CARE; st.clean=100; if(late) st.coins+=5; if(late||!st.day.washed) st.day.washed=(st.day.washed||0)+1; st.mood=Math.min(100,st.mood+(late?12:3)); talk(late?'So fresh! +5 coins':'All clean!'); care(); save(); show(); }
 function nap(){ pass(); newDay(); if(st.asleep){ st.asleep=false; talk('Yaaawn…'); care(); } else if(st.energy>95){ talk('I’m not tired!'); return; } else { A=null; st.asleep=true; st.napFrom=st.energy; talk('Good night'); care(); st.tucked=true; } save(); show(); }
 function ball(){ if(A?.type==='ball') return; pass(); newDay(); st.day.balls=(st.day.balls||0)+1; if(st.day.balls<=8) st.mood=Math.min(100,st.mood+5); go('ball',2400); talk(['Catch!','Wheee!','Again!'][tick%3]); care(); save(); show(); }
 $('act').onclick=()=>{ if(!st.hatched) return; ({out:ball,kitchen:feedPet,bath:wash,bed:nap})[room](); };
 $('rooms').onclick=e=>{ const b=e.target.closest('[data-room]'); if(b) goRoom(b.dataset.room); };
-function stroke(){ if($('pop').open) return; newDay(); if(!st.hatched){ st.warm+=TAP; if(pass()){ save(); show(); return; } talk(st.warm>HATCH*.5?'Something moved inside…':'Mmm, warm…'); burst(3,'spark'); save(); live(); return; } if(A&&A.type!=='hop') return; if(st.asleep){ nap(); return; } st.day.petted=(st.day.petted||0)+1; if(st.day.petted<=5) st.mood=Math.min(100,st.mood+3); go('pet',3000); talk(tick%3?PURR[PETS[me.species].id]:'I like you!'); care(); save(); show(); }
+function stroke(){ if($('pop').open) return; newDay(); if(!st.hatched){ st.warm+=TAP; if(pass()){ save(); show(); return; } talk(st.warm>HATCH*.5?'Something moved inside…':'Mmm, warm…'); burst(3,'spark'); save(); live(); return; } if(A&&A.type!=='hop') return; if(st.asleep){ nap(); return; } st.day.petted=(st.day.petted||0)+1; if(st.day.petted<=5) st.mood=Math.min(100,st.mood+3); go('pet',3000); { const t=clock(), ok=!(t-st.petAt<PET_WAIT&&t>=st.petAt); if(ok) st.petAt=t; talk((tick%3?PURR[PETS[me.species].id]:'I like you!')+(ok?` +${earn(PER_PET,2600)} growth`:'')); } care(); save(); show(); }
 $('play').onclick=stroke;
 { const s=$('scene'), at=e=>{ const b=s.getBoundingClientRect(); return {x:(e.clientX-b.left)/b.width*VW,y:(e.clientY-b.top)/b.height*VH}; }, off=()=>{ hand=null; };
   s.onpointerdown=e=>{ if(st.hatched&&room==='bath') wash(); else stroke(); if(A?.type==='pet'||A?.type==='wash'){ hand=at(e); try{ s.setPointerCapture(e.pointerId) }catch{} } }; s.onpointermove=e=>{ if(hand) hand=at(e); }; s.onpointerup=s.onpointercancel=s.onlostpointercapture=off; }
@@ -721,8 +725,8 @@ function loop(now){ if(!g?.live) return; const dt=Math.min(.05,(now-gone)/1000);
 function hud(){ $('hud').textContent=g.k==='catch'?`Score ${g.score}  Time ${Math.ceil(g.time)}  Lives ${g.lives}`:g.k==='run'?`Jumps ${g.score}`:g.k==='pop'?`Popped ${g.score}  Time ${Math.ceil(Math.max(0,g.time))}  Lives ${g.lives}`:g.k==='pairs'?`Pairs ${g.score}  Time ${Math.ceil(Math.max(0,g.time))}`:g.k==='stack'?`Pancakes ${g.score}`:`Round ${g.score+1}`; $('hud').style.whiteSpace='pre'; }
 function finish(title){
   g.live=false; newDay(); st.seen=clock(); st.tucked=false; const G=GAMES[g.k], win=Math.min(G.coins(g.score),Math.max(0,DAYCAP-(st.day.won||0))), old=st.best?.[g.k]||0;
-  st.best={...st.best,[g.k]:Math.max(old,g.score)}; st.day.won=(st.day.won||0)+win; st.day.played=(st.day.played||0)+1; st.coins+=win; st.mood=Math.min(100,st.mood+5); save(); show();
-  $('hint').hidden=true; $('over').hidden=false; $('oTitle').textContent=g.score>old?'New high score!':title; $('oText').textContent=`${g.score} ${g.score===1?G.unit.slice(0,-1):G.unit}. ${win?`You won ${win} ${win===1?'coin':'coins'}.`:st.day.won>=DAYCAP?'Today’s game coins are all won.':'No coins this time.'}`; $('over').scrollIntoView({block:'nearest'});
+  st.best={...st.best,[g.k]:Math.max(old,g.score)}; st.day.won=(st.day.won||0)+win; st.day.played=(st.day.played||0)+1; st.coins+=win; st.mood=Math.min(100,st.mood+5); const up=earn(perGame(g.k,g.score),900); save(); show();
+  $('hint').hidden=true; $('over').hidden=false; $('oTitle').textContent=g.score>old?'New high score!':title; $('oText').textContent=`${g.score} ${g.score===1?G.unit.slice(0,-1):G.unit}. ${win?`You won ${win} ${win===1?'coin':'coins'}.`:st.day.won>=DAYCAP?'Today’s game coins are all won.':'No coins this time.'}${up?` Your pet got +${up} growth.`:''}`; $('over').scrollIntoView({block:'nearest'});
 }
 // the pet keeps its own look; young pets are drawn larger so that every pet plays the same
 const GZ=()=>[2.7,2,1.6,1.15,.92][stageOf(st.total)];

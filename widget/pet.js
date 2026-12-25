@@ -13,14 +13,14 @@ try {
 if (!pet && bad === "No connection" && fm.fileExists(saved)) pet = JSON.parse(fm.readString(saved));
 
 // ----- let the time since the last save go by, with the same rules as the game -----
-const FAST = 10, need = l => l <= FAST ? 100 * l : 100 * FAST + 7200 * (l - FAST), levelOf = t => { let l = 0; while (t >= need(l + 1)) l++; return l; };
+const FAST = 10, need = l => l <= FAST ? 100 * l : 100 * FAST + 300 * (l - FAST), levelOf = t => { let l = 0; while (t >= need(l + 1)) l++; return l; };
 const formOf = l => l >= 10 ? 4 : l >= 5 ? 3 : l >= 3 ? 2 : l >= 1 ? 1 : 0;
 function later(s, t) {
   s = Object.assign({ total: 0, warm: 0, full: 60, clean: 80, energy: 80, mood: 70, berries: 0, angry: 0, last: t, seen: t, berryAt: t, hat: "", place: "winter" }, s);
   const min = Math.max(0, Math.min(30 * 1440, (t - s.last) / 6e4)); if (!s.hatched) { s.warm += min * 60; return s; }
   const parts = Math.min(1500, Math.ceil(min)), h = parts ? min / parts / 60 : 0;
-  for (let i = 0; i < parts; i++) { const f = levelOf(s.total) < FAST, speed = (s.clean >= 60 ? 1.5 : s.clean < 15 ? .5 : 1) * (s.angry ? .5 : 1);
-    if (s.full > 0) s.total += 500 * h * speed; s.full = Math.max(0, s.full - h * (f ? 200 : 5)); s.clean = Math.max(0, s.clean - h * (f ? 100 : 4));
+  for (let i = 0; i < parts; i++) { const f = levelOf(s.total) < FAST;
+    s.full = Math.max(0, s.full - h * (f ? 200 : 5)); s.clean = Math.max(0, s.clean - h * (f ? 100 : 4));
     if (s.asleep) { s.energy = Math.min(100, s.energy + h * 6000); if (s.energy >= 100) s.asleep = false; } else s.energy = Math.max(0, s.energy - h * (f ? 70 : 5)); }
   if (!s.angry && t - s.seen > (s.tucked ? 10 : 2) * 36e5) s.angry = 3;
   s.berries = Math.min(10, s.berries + Math.floor(Math.max(0, t - s.berryAt) / (levelOf(s.total) < FAST ? 3e5 : 72e5))); return s;
