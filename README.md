@@ -18,3 +18,7 @@ The key in `index.html` is Supabase's publishable key, which is meant to be publ
 
 - Supabase's free plan pauses a project after about a week without use. Restart it from the Supabase dashboard.
 - "Forgot password" emails only reach players after an email service (custom SMTP) is connected in Supabase.
+
+## Home Screen widget
+
+The `widget` folder holds the widget for the Scriptable app: `pet.js` and its pictures. Each player copies a short script from the game (How your pet grows, Home Screen widget). That script loads `widget/pet.js`, so changes here reach every phone. The growth rules are written both in `index.html` and in `widget/pet.js`: change both.

@@ -42,3 +42,17 @@ revoke execute on function public.give_egg() from public, anon, authenticated;
 
 create trigger give_egg_on_signup after insert on auth.users
   for each row execute function public.give_egg();
+
+-- ---------- Home Screen widget ----------
+-- A private code for each player. Whoever has it can see how that pet is doing, and nothing else.
+alter table public.pets add column widget_code text not null unique
+  default substr(replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''), 1, 28);
+create function public.widget_pet(code text) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('species', p.species, 'state', (
+    select coalesce(jsonb_object_agg(e.key, e.value), '{}'::jsonb) from jsonb_each(p.state) e
+    where e.key in ('v','name','hatched','warm','total','full','clean','energy','asleep','angry','tucked','seen','mood','berries','berryAt','born','last','hat','place')))
+  from public.pets p where length(code) = 28 and p.widget_code = code;
+$$;
+revoke execute on function public.widget_pet(text) from public;
+grant execute on function public.widget_pet(text) to anon, authenticated;
