@@ -45,7 +45,7 @@ canvas{image-rendering:pixelated;display:block}.dim{color:var(--dim);font-size:1
 #scene{position:absolute!important;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;pointer-events:auto}
 #top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:0 8px}#petName{font-size:27px;line-height:1.05;overflow-wrap:anywhere}#stage{font-weight:800;font-size:15px}.chips{display:flex;gap:6px;flex:none}.chips>*{background:var(--panel);border-radius:22px;height:44px;padding:0 14px;display:flex;align-items:center;gap:8px}#purse{font:400 26px/1 var(--num)}#who{font-size:16px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #dayBtn{align-self:flex-start;background:none;border-radius:12px;padding:0 8px;margin-top:clamp(6px,2.4vh,22px);text-align:left;color:#fff}#today{display:block;font:400 min(clamp(62px,14.5vh,118px),var(--fs,118px))/.8 var(--num);white-space:nowrap}#dayBtn span{font:800 17px/1.2 Nunito,sans-serif;display:block;margin-top:10px}
-#game.in #dayBtn{margin-top:8px}#game.in #today{font-size:34px;line-height:1}#game.in #dayLbl{display:none}#say{align-self:center;margin-top:clamp(4px,2vh,20px);background:#fff;color:#1d1a5e;border-radius:14px;padding:6px 14px;font-weight:800;max-width:80%;text-align:center}
+#game.in #dayBtn{margin:8px 0 0 6px;min-height:36px;padding:4px 14px;background:var(--panel);border-radius:18px}#game.in #today{font-size:24px;line-height:1}#game.in #dayLbl{display:none}#say{align-self:center;margin-top:clamp(4px,2vh,20px);background:#fff;color:#1d1a5e;border-radius:14px;padding:6px 14px;font-weight:800;max-width:80%;text-align:center}
 #warn{align-self:center;background:var(--hot);border-radius:14px;padding:6px 14px;margin-top:8px}
 #low{margin-top:auto}#lvl{padding:0 8px 10px;color:var(--g,#1d1a5e)}#lvl p{white-space:nowrap;display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:15px}.track{height:14px;border-radius:7px;background:#5a55b8;overflow:hidden;margin-top:6px}.track i{display:block;height:100%;border-radius:7px;background:#ff4d6d;transition:width .5s}#lvl .track{background:#ffffff99}
 #rooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}#rooms button{min-height:46px;padding:6px 6px 7px;border-radius:14px;background:none;display:grid;gap:5px;font:800 14px/1 Nunito,sans-serif}#rooms button[aria-pressed=true]{background:var(--btn)}#rooms span{display:flex;align-items:center;justify-content:center;gap:5px;height:20px}#rooms u{display:block;height:7px;border-radius:4px;background:#5a55b8;overflow:hidden}#rooms u i{display:block;height:100%;border-radius:4px;background:#3fd08a;transition:width .5s}#rooms .low u i{background:#ff8a3d}#rooms button[aria-pressed=true] u{background:#14103f}#rooms button:disabled{opacity:.45}
@@ -70,9 +70,9 @@ canvas{image-rendering:pixelated;display:block}.dim{color:var(--dim);font-size:1
   <div id="tab-shop" hidden><h3>Hats</h3><div class="grid" id="hats"></div><h3>Places</h3><div class="grid" id="places"></div></div>
   <div id="tab-pets" hidden><p class="dim" style="margin-bottom:10px">Every level brings a new look. Keep feeding your pet to find out what comes next.</p><div class="grid" id="zoo"></div></div>
   <div id="tab-grow" hidden>
-    <ul><li><b>Time:</b> every level takes about 10 minutes, as long as there is food in the belly. A full belly lasts 30 minutes, also while you are away.</li><li><b>Feeding:</b> every berry fills the belly and gives extra growth.</li><li><b>Berries:</b> a new one ripens every 5 minutes. The basket holds 10.</li><li><b>An empty belly</b> makes your pet sleepy and stops its growth. It never dies or loses levels.</li><li><b>Bath and bed:</b> your pet gets dirty and tired. A bath or a nap when it needs one makes the next level come 1 or 2 minutes sooner. A nap takes up to a minute, also while the game is closed.</li><li><b>After level 10</b> life is calmer: hunger, dirt, sleep, berries and levels all slow down.</li></ul>
+    <ul><li><b>Time:</b> every level takes about 10 minutes, as long as there is food in the belly. A full belly lasts 30 minutes, also while you are away.</li><li><b>Feeding:</b> every berry fills the belly and gives extra growth.</li><li><b>Berries:</b> a new one ripens every 5 minutes. The basket holds 10.</li><li><b>An empty belly</b> makes your pet sleepy and stops its growth. It never dies or loses levels.</li><li><b>Bath:</b> a clean pet grows 50% faster, and a bath when it needs one gives 5 coins. A filthy pet grows at half speed.</li><li><b>Bed:</b> a full nap when it is tired makes the next level come about 2 minutes sooner. It takes up to a minute, also while the game is closed.</li><li><b>Attention:</b> after 2 hours alone your pet gets angry. It won’t play games, and it grows at half speed until you have cared for it three times. Put it to bed before you leave, and it stays calm for 10 hours.</li><li><b>After level 10</b> life is calmer: hunger, dirt, sleep, berries and levels all slow down.</li></ul>
     <div id="tests"><p class="dim" style="margin-top:14px">Test buttons, for trying the game without waiting. They are only in this test version.</p>
-      <div class="row"><button class="hot" id="levelUp">Next level</button><button data-hours="2">+2 hours</button><button data-hours="8">+8 hours</button><button data-hours="24">+1 day</button><button class="plain" id="refill">Fill basket</button><button class="plain" id="messy">Dirty and tired</button></div></div>
+      <div class="row"><button class="hot" id="levelUp">Next level</button><button data-hours="2">+2 hours</button><button data-hours="8">+8 hours</button><button data-hours="24">+1 day</button><button class="plain" id="refill">Fill basket</button><button class="plain" id="messy">Dirty and tired</button><button class="plain" id="cross">Make it angry</button></div></div>
     <p class="dim" id="saved" role="status" style="margin-top:12px"></p>
   </div>
 </dialog>
@@ -331,9 +331,11 @@ function drawPet(index,level,pose={},hat='',px=1){
     else { box(x,y,W,h,dk); box(x+(W>2?1:0),y+h-Math.max(1,Math.round(h*.3)),Math.max(1,W-(W>2?2:0)),Math.max(1,Math.round(h*.25)),iris); box(x+(W>3?1:0),y+(h>4?1:0),Math.max(1,Math.round(W*.34)),Math.max(1,Math.round(h*.3)),'#ffffff'); if(h>4){ set(x,y,out[(y-1)*S+x]||dk); set(x+W-1,y,out[(y-1)*S+x+W-1]||dk); } }
     if(st>=2) for(let i=-1;i<=W;i++) box(x+i,y-1-Math.round((i/W)*(st>=3?h*.42:h*.2)),1,Math.max(1,Math.round(u))+(st>=3?1:0),mix(pal[2],'#120a24',.6)); else box(x,y-1,W,1,mix(pal[2],'#120a24',.5));
   });
+  if(pose.angry&&!sleep&&!happy) both(k=>{ const e=s.pr(fr?add(H,[hr*.44,hr*.68,k*hr*.62]):add(H,P.plan==='bird'?[hr*.78,hr*.14,k*hr*.56]:[hr*.72,hr*.16,k*hr*.6])), W=Math.max(4,Math.round(hr*u*(k>0?.6:.4))), h=Math.max(3,Math.round(hr*u*.5)), th=Math.max(2,Math.round(u*1.6));
+    for(let i=0;i<=W;i++) box(e[0]-W/2+i,e[1]-h*.62+(1-i/W)*h*.55,1,th,'#1a1030'); });          // cross eyebrows
   const nz=s.pr(face.nose||H);
   if(P.plan!=='bird'){ const a=s.pr(fr?add(H,[hr*1.04,-hr*.2,0]):id==='axolotl'?add(H,[hr*1.12,-hr*.26,0]):add(face.nose,[-hr*.02,-hr*.3,0])), wd=Math.max(2,Math.round(hr*u*(fr?.62:id==='axolotl'?.5:.26)));
-    if(id!=='dragon'){ for(let i=0;i<=wd;i++) set(a[0]+i,a[1]+(i===wd?-1:0),dk); if(fr||id==='axolotl') for(let i=1;i<=wd*.55;i++) set(a[0]-i,a[1]-(i>wd*.4?1:0),dk); }
+    if(id!=='dragon'){ for(let i=0;i<=wd;i++) set(a[0]+i,a[1]+(i===wd?(pose.angry?1:-1):0),dk); if(fr||id==='axolotl') for(let i=1;i<=wd*.55;i++) set(a[0]-i,a[1]-(i>wd*.4?1:0),dk); }
     if(pose.eat===1||happy){ const q=Math.max(2,Math.round(hr*u*.24)); box(a[0]-(fr?q*.5:0),a[1]+(id==='dragon'?0:1),q+1,q*(eat?1:.7),'#5a1430'); box(a[0]-(fr?q*.5:0)+1,a[1]+Math.round(q*(eat?.6:.4))+(id==='dragon'?0:1),Math.max(1,q-1),Math.max(1,Math.round(q*.3)),'#f07088'); } }
   if(st<2){ const ck=s.pr(add(H,[hr*.42,-hr*.2,hr*.82])); box(ck[0]-1,ck[1],Math.max(2,Math.round(u*2)),Math.max(1,Math.round(u*1.4)),'#f08098'); }
   const tp=s.pr(add(H,[0,hr*(fr?.72:.9),0]));
@@ -362,7 +364,7 @@ function drawEgg(crack,tilt,kind=0){
 }
 const sprites=new Map();
 function toCanvas(p){ const c=document.createElement('canvas'); c.width=c.height=S; const x=c.getContext('2d'), im=x.createImageData(S,S); for(let i=0;i<S*S;i++) if(p[i]){ const h=p[i], n=parseInt(h.slice(1),16), s3=h.length===4; im.data[i*4]=s3?parseInt(h[1]+h[1],16):n>>16; im.data[i*4+1]=s3?parseInt(h[2]+h[2],16):n>>8&255; im.data[i*4+2]=s3?parseInt(h[3]+h[3],16):n&255; im.data[i*4+3]=255; } x.putImageData(im,0,0); c.head=p.head; return c; }
-function pet(i,level,pose={},hat='',px=1){ level=Math.min(10,level); const k=[i,level,hat,px,pose.t|0,pose.run|0,pose.blink|0,pose.happy|0,pose.eat|0,pose.sleep|0].join(); let c=sprites.get(k); if(!c){ c=toCanvas(drawPet(i,level,pose,hat,px)); if(sprites.size>130) sprites.delete(sprites.keys().next().value); sprites.set(k,c); } return c; }
+function pet(i,level,pose={},hat='',px=1){ level=Math.min(10,level); const k=[i,level,hat,px,pose.t|0,pose.run|0,pose.blink|0,pose.happy|0,pose.eat|0,pose.sleep|0,pose.angry|0].join(); let c=sprites.get(k); if(!c){ c=toCanvas(drawPet(i,level,pose,hat,px)); if(sprites.size>130) sprites.delete(sprites.keys().next().value); sprites.set(k,c); } return c; }
 
 // small props, drawn around the middle of their own canvas
 const prop=f=>{ const l=Layer(), o=Layer(); f(l); merge(o,l,INK); return toCanvas(o.p); };
@@ -411,6 +413,9 @@ const BELLY=20, BASKET=10;                                   // a berry fills 20
 const HUNGER=()=>levelOf(st.total)<FAST?200:5;               // the belly loses this much an hour: a full one lasts 30 minutes, later 20 hours
 const RIPEN=()=>levelOf(st.total)<FAST?5*6e4:2*36e5;         // a new berry every 5 minutes, later every 2 hours
 const DIRT=()=>levelOf(st.total)<FAST?100:4, TIRED=()=>levelOf(st.total)<FAST?70:5, NAP=6000;   // clean and energy lost an hour; a full nap takes a minute
+const SHINE=60, FILTHY=15;                                   // at least this clean: 50% faster growth; dirtier than this: half speed
+const LONELY=2*36e5, TUCKED=10*36e5;                         // angry after 2 hours without attention, or 10 hours if it was put to bed
+const speed=()=>(st.clean>=SHINE?1.5:st.clean<FILTHY?.5:1)*(st.angry?.5:1);
 const CARE=70;                                               // a bath or a nap that starts below this makes the next level come sooner
 const levelOf=t=>{ let l=0; while(t>=need(l+1)) l++; return l; };
 const stageOf=t=>formOf(levelOf(t));
@@ -422,7 +427,7 @@ document.querySelectorAll('[data-ic]').forEach(e=>{ const c=icon(e.dataset.ic), 
 let mem={}, me=null, st=null, sb=null, dirty=false, saving=false, timer=0;
 const box={ get(){ try{ return JSON.parse(localStorage.getItem('steppets')||'null')||mem }catch{ return mem } }, set(v){ mem=v; try{ localStorage.setItem('steppets',JSON.stringify(v)) }catch{} } };
 const clock=()=>Date.now()+(st?.shift||0);
-const fresh=()=>({v:2,total:0,warm:0,full:60,coins:20,berries:5,clean:80,energy:80,asleep:false,napFrom:100,mood:70,day:null,own:['winter'],hat:'',place:'winter',name:'',hatched:false,gifts:['g1'],born:0,last:Date.now(),berryAt:Date.now(),shift:0});
+const fresh=()=>({v:2,total:0,warm:0,full:60,coins:20,berries:5,clean:80,energy:80,asleep:false,napFrom:100,angry:0,tucked:false,seen:Date.now(),mood:70,day:null,own:['winter'],hat:'',place:'winter',name:'',hatched:false,gifts:['g1'],born:0,last:Date.now(),berryAt:Date.now(),shift:0});
 function load(state){ const s=Object.assign(fresh(),upgrade(state)); if(state?.total!==undefined&&!state.gifts) s.gifts=[]; return s; }
 function gift(){ if(st.gifts.includes('g1')) return false; st.gifts.push('g1'); st.coins+=100; return true; }
 function upgrade(s){                                          // saves from the walking version keep their level, pet and things
@@ -467,13 +472,19 @@ function pass(){                                               // lets the time 
   if(!st.hatched){ st.warm+=ms/1000; if(st.warm>=HATCH){ hatch(); return true; } return false; }
   let news=false; if(st.berryAt>t) st.berryAt=t;
   const rip=RIPEN(), hun=HUNGER(); if(st.berries>=BASKET) st.berryAt=t; else { const k=Math.min(BASKET-st.berries,Math.floor((t-st.berryAt)/rip)); if(k>0){ st.berries+=k; st.berryAt=st.berries>=BASKET?t:st.berryAt+k*rip; news=true; } }
-  const hrs=ms/36e5, eaten=Math.min(hrs,st.full/hun); st.full=Math.max(0,st.full-hrs*hun); st.mood=Math.max(20,st.mood-(hrs-eaten)*4-eaten*.6);
+  if(st.seen>t) st.seen=t; if(!st.angry&&t-st.seen>(st.tucked?TUCKED:LONELY)){ st.angry=3; st.mood=Math.min(st.mood,25); news=true; }
+  const hrs=ms/36e5, eaten=Math.min(hrs,st.full/hun); st.full=Math.max(0,st.full-hrs*hun);
+  let points=0; { const c0=st.clean, d=DIRT(), parts=Math.max(1,Math.min(80,Math.ceil(eaten*120))); for(let i=0;i<parts;i++){ st.clean=Math.max(0,c0-d*eaten*(i+.5)/parts); points+=PER_HOUR*eaten/parts*speed(); } st.clean=c0; }
+  st.mood=Math.max(20,st.mood-(hrs-eaten)*4-eaten*.6);
   st.clean=Math.max(0,st.clean-hrs*DIRT()); let up=hrs;
   if(st.asleep){ const rest=Math.min(hrs,(100-st.energy)/NAP); st.energy+=rest*NAP; up=hrs-rest; if(st.energy>=99.9){ st.energy=100; wake(true); news=true; } }
   if(!st.asleep) st.energy=Math.max(0,st.energy-up*TIRED()); st.mood=Math.max(20,st.mood-hrs*((st.clean<=10)+(st.energy<=10))*6);
-  if(grow(eaten*PER_HOUR)) news=true; return news;
+  if(grow(points)) news=true; return news;
 }
 
+function care(){                                               // every kind of attention counts; an angry pet needs three
+  st.seen=clock(); st.tucked=false; if(!st.angry) return; st.angry--; if(st.angry) talk(['Hmpf! One more time.','Hmpf! Where were you?'][st.angry-1]); else { st.mood=Math.max(st.mood,65); talk('Okay… I forgive you!'); burst(12,'heart'); } show();
+}
 function wake(rested){ st.asleep=false; if(rested){ st.day.slept=(st.day.slept||0)+1; st.mood=Math.min(100,st.mood+15); const late=st.napFrom<CARE; talk('Good morning! I feel great'); if(late) setTimeout(()=>{ if(st&&!$('pop').open){ grow(PER_BERRY*2); save(); show(); } },1200); } }
 
 // ---------- pop-ups and speech ----------
@@ -536,7 +547,7 @@ function inside(x,kind,W,H,gy){                  // the rooms of the house
     pane(W-74,gy-182,50,44,'#ffffff'); box(W-64,gy-122,46,3,'#a8683f','#d29a62','#7a4630'); R(W-58,gy-118,16,32,'#ff8fc0'); R(W-58,gy-92,16,3,'#ffffff'); R(W-38,gy-118,14,24,'#ffe066'); R(W-38,gy-99,14,3,'#ffffff');
     for(let j=0;j*8<H-fl;j++) for(let i=-1;i<W/10+1;i++) R(i*10+(j%2)*5,fl+j*8,9,7,(i*3+j)%5?'#e8f6ff':'#a8dcf0'); R(0,fl,W,2,'#7fb0d8');
     R(W-20,gy-70,4,56,'#9fb4cc'); R(97,gy-204,W-113,4,'#9fb4cc'); R(W-20,gy-204,4,140,'#9fb4cc'); R(95,gy-204,4,12,'#9fb4cc'); box(86,gy-194,22,5,'#c4d4e6','#ffffff','#7f95b0');
-    box(16,gy-30,W-34,20,'#dcecff','#ffffff','#a9c3e4'); }
+    box(16,gy-13,W-32,9,'#dcecff','#ffffff','#c4dcf0'); }
   if(kind==='bed'){ wall(['#241a5e','#2c2070','#352882','#3f3194']); for(let j=34;j<fl-20;j+=24) for(let i=0;i<W;i+=24){ const a=i+(j%48===34?0:12); R(a,j,3,1,'#5a48b8'); R(a+1,j-1,1,3,'#5a48b8'); }
     pane(W-86,gy-186,64,60,'#fff3dc',true); R(W-92,gy-193,76,5,'#8a5a3d'); R(W-91,gy-188,11,60,'#ff8fc0'); R(W-91,gy-188,3,60,'#ffb8da'); R(W-28,gy-188,11,60,'#ff8fc0'); R(W-28,gy-188,3,60,'#ffb8da');
     for(let i=0;i<11;i++){ const a=4+i*9,b=gy-196+Math.round(Math.sin(i/10*3.14)*12); if(a<W-96){ R(a,b,1,3,'#17102b'); disc(a,b+4,2,['#ffe066','#ff8fc0','#8cf3ff'][i%3]); } }
@@ -562,13 +573,14 @@ function frame(){
   sc.drawImage(bg,0,0);
   if(L0==='meadow'||L0==='candy') [[10,.44,30],[90,.52,24],[150,.47,20]].forEach(([x,f,w],i)=>{ const y=Math.round(FY*f); const X=Math.round((x+(still?0:now/130*(.1+i*.05)))%240)-40; sc.fillStyle='#ffffffcc'; sc.fillRect(X,y,w,6); sc.fillRect(X+5,y-4,w-13,4); sc.fillRect(X+9,y-7,w-22,3); });
   const slow=still?0:tick; let y=0, sp;
-  let sx=1, sy=1, ox=0, over=null, Z=1; const X0=97, wy=v=>FY-G+v;
+  const lift=L0==='bath'?-7:0; let sx=1, sy=1, ox=0, over=null, Z=1; const X0=97, wy=v=>FY-G+v;
   if(!st.hatched){ A=null; Z=2; const k=Math.min(1,st.warm/HATCH), w=slow%24<8&&k>0?[0,1,2,1,0,-1,-2,-1][slow%8]*(k>.5?1:.5):0, q=Math.round(k*23)+'/'+w; sp=egg[q]||(egg[q]=toCanvas(drawEgg(k,w))); }
   else {
     if(A&&now-A.t>A.d&&!hand){ if(A.type==='wash'&&!A.done) washed(); A=null; }
-    const t=A?now-A.t:0, sleep=st.asleep||(st.full<=0||st.mood<35)&&!A, head=spriteOf({}).head;
-    const pose={t:still?0:Math.floor(now/(sleep?260:125))%8,blink:slow%31===0&&!sleep?1:0,sleep:sleep?1:0};
+    const t=A?now-A.t:0, sleep=st.asleep||(st.full<=0||st.mood<35)&&!A&&!st.angry, head=spriteOf({}).head;
+    const pose={t:still?0:Math.floor(now/(sleep?260:125))%8,blink:slow%31===0&&!sleep?1:0,sleep:sleep?1:0,angry:st.angry&&!sleep?1:0};
     const once=(k,f)=>{ if(A.n===k){ A.n++; f(); } }, hop=u=>still?0:-Math.abs(Math.sin(u*Math.PI))*13;
+    if(st.angry&&!A&&!sleep&&!still){ ox=now%2600<420?Math.sin(now/22)*2:0; if(now%5200>2600) sx=-1; }      // stamps, then turns its back
     if(A?.type==='hop'){ pose.happy=1; pose.blink=0; y=hop(t/430); }
     if(A?.type==='feed'){                       // berry drops in, three bites, a gulp, then a happy hop
       pose.blink=0; const m=spriteOf({t:pose.t,eat:1}).head, mx=X0+m.mx-2, my=wy(m.my)+1;
@@ -586,7 +598,7 @@ function frame(){
     }
     if(A?.type==='wash'){                       // scrub with foam, rinse under the shower, sparkle
       pose.blink=0; const w=Math.sin(t/210), scrub=hand||t<2600; A.foam=A.foam||0;
-      if(scrub){ pose.happy=1; A.foam=Math.min(26,A.foam+dt*1.3); st.clean=Math.min(100,st.clean+dt*4.2); const hx=hand?hand.x:X0+w*34, hy=hand?hand.y:FY-34+Math.sin(t/330)*22; over=['sponge',hx,hy]; ox=still?0:w*1.5; if(!still&&Math.random()<dt*.5) bits.push({x:hx,y:hy,vx:(Math.random()-.5)*1.4,vy:-1.1,t:16,type:'bubble'}); if(hand) A.t=Math.max(A.t,now-2000); }
+      if(scrub){ pose.happy=1; A.foam=Math.min(26,A.foam+dt*1.3); st.clean=Math.min(100,st.clean+dt*4.2); const hx=hand?hand.x:X0+w*[13,17,22,27,36][stageOf(st.total)]*SCL(), hy=hand?hand.y:FY+lift-4-[13,17,22,27,36][stageOf(st.total)]*SCL()*(.95+Math.sin(t/330)*.75); over=['sponge',hx,hy]; ox=still?0:w*1.5; if(!still&&Math.random()<dt*.5) bits.push({x:hx,y:hy,vx:(Math.random()-.5)*1.4,vy:-1.1,t:16,type:'bubble'}); if(hand) A.t=Math.max(A.t,now-2000); }
       else if(t<3900){ pose.blink=1; A.foam=Math.max(0,A.foam-dt*3); A.rain=true; }
       else { A.rain=false; if(!A.done){ washed(); burst(18,'spark'); } pose.happy=1; y=hop((t-3900)/400); }
     }
@@ -594,13 +606,15 @@ function frame(){
     if(still) sx=sy=1;
     sp=spriteOf(pose);
     if(sleep){ sc.fillStyle='#fff'; [[0,0],[1,0],[2,0],[1,1],[0,2],[1,2],[2,2]].forEach(([a,b])=>sc.fillRect(X0+head.x+14+a*2,wy(head.top)-(slow%14)+b*2,2,2)); } }
-  const sw=Math.round((st.hatched?[13,17,22,27,36][stageOf(st.total)]*SCL()*.95:24)); sc.fillStyle='#1b124a44'; sc.fillRect(X0-sw,FY-3,sw*2,5); sc.fillRect(X0-sw+5,FY-5,sw*2-10,9);
-  sc.imageSmoothingEnabled=false; if(Math.abs(sx)<.06) sx=.06; sc.save(); sc.translate(X0+Math.round(ox),FY+Math.round(y)); sc.scale(sx*Z,sy*Z); sc.drawImage(sp,-C,-G);
+  const sw=Math.round((st.hatched?[13,17,22,27,36][stageOf(st.total)]*SCL()*.95:24)); sc.fillStyle='#1b124a44'; sc.fillRect(X0-sw,FY+lift-3,sw*2,5); if(!lift) sc.fillRect(X0-sw+5,FY-5,sw*2-10,9);
+  sc.imageSmoothingEnabled=false; if(Math.abs(sx)<.06) sx=.06; sc.save(); sc.translate(X0+Math.round(ox),FY+lift+Math.round(y)); sc.scale(sx*Z,sy*Z); sc.drawImage(sp,-C,-G);
   if(st.hatched&&st.clean<45){ const m=mudC.getContext('2d'), k=SCL(), q=[13,17,22,27,36][stageOf(st.total)]*k; m.globalCompositeOperation='source-over'; m.clearRect(0,0,S,S); m.drawImage(sp,0,0); m.globalCompositeOperation='source-in'; m.fillStyle='#7a5230'; for(let i=0;i<1;i++) m.beginPath(); const N=4+Math.round((45-st.clean)/45*13); for(let i=0;i<N;i++){ const a=C+Math.sin(i*2.4)*q*.95, b=G-8-((i*37)%100)/100*q*1.9, w=3+i%3; m.rect(Math.round(a),Math.round(b),w+1,w); m.rect(Math.round(a)-1,Math.round(b)+1,w+3,Math.max(1,w-2)); } m.fill(); sc.globalAlpha=.85; sc.drawImage(mudC,-C,-G); sc.globalAlpha=1; }
   sc.restore();
+  if(st.hatched&&st.angry&&!st.asleep){ const hd=spriteOf({}).head, X=Math.round(X0+(sx<0?-1:1)*hd.x+12), Y=Math.round(wy(hd.top)+lift-10-(still?0:slow%8<4?1:0)); const q=(a,b,c,d,k)=>{ sc.fillStyle=k; sc.fillRect(X+a,Y+b,c,d); }; q(1,-1,15,14,'#17102b'); q(0,0,17,12,'#17102b'); q(1,0,15,12,'#ff3d4e'); q(2,1,6,2,'#ff8a94'); q(3,12,5,3,'#17102b'); q(4,11,3,3,'#ff3d4e'); [[4,3],[5,4],[6,5],[7,6],[8,7],[9,8],[9,3],[8,4],[5,7],[4,8],[12,2],[12,3],[12,4],[12,5],[12,6],[12,8],[12,9]].forEach(([a,b])=>q(a,b,2,1,'#ffffff')); }
+  if(st.hatched&&st.clean>=SHINE&&!st.asleep&&!still) for(let i=0;i<3;i++){ const f=(now/900+i*.37)%1, n1=Math.floor(now/900+i*.37), a=Math.round(X0+Math.sin(n1*2.3+i*2)*30), b=Math.round(FY+lift-14-((n1*29+i*17)%44)), z=f<.5?Math.round(f*6):Math.round((1-f)*6); if(z>0){ sc.fillStyle='#ffffff'; sc.fillRect(a-z,b,z*2+1,1); sc.fillRect(a,b-z,1,z*2+1); } }
   if(st.hatched&&st.clean<12&&!still) for(let i=0;i<3;i++){ sc.fillStyle='#17102b'; sc.fillRect(Math.round(X0+Math.sin(now/300+i*2)*36),Math.round(FY-50+Math.cos(now/230+i*3)*16),2,2); }
-  if(A?.foam) for(let i=0;i<A.foam;i++){ const q=[13,17,22,27,36][stageOf(st.total)]*SCL(), a=Math.round(X0+Math.sin(i*2.4)*q), b=Math.round(FY-8-((i*37)%100)/100*q*2), z=2+i%3; sc.fillStyle='#c4e6fa'; sc.fillRect(a-z,b-z+1,z*2+1,z*2); sc.fillStyle='#ffffff'; sc.fillRect(a-z,b-z,z*2,z*2-1); sc.fillRect(a-z+1,b-z-1,z*2-2,z*2+1); }
-  if(L0==='bath'){ const q=(a,b,c,d,k)=>{ sc.fillStyle=k; sc.fillRect(a,b,c,d); }; q(12,FY-15,VW-26,19,'#2b1b4d'); q(13,FY-14,VW-28,17,'#ffffff'); q(13,FY-6,VW-28,9,'#dcecff'); q(13,FY-1,VW-28,4,'#a9c3e4'); q(10,FY-18,VW-22,6,'#2b1b4d'); q(11,FY-17,VW-24,4,'#ffffff'); q(150,FY-27,13,9,'#ffd23f'); q(158,FY-33,9,8,'#ffd23f'); q(167,FY-30,4,3,'#ff8a3d'); q(162,FY-31,2,2,'#17102b'); }
+  if(A?.foam) for(let i=0;i<A.foam*.6;i++){ const q=[13,17,22,27,36][stageOf(st.total)]*SCL(), a=Math.round(X0+Math.sin(i*2.4)*q*.95), b=Math.round(FY+lift-4-((i*37)%100)/100*q*1.7), z=(q>32?2:1)+i%2; sc.fillStyle='#c4e6fa'; sc.fillRect(a-z,b-z+1,z*2+1,z*2); sc.fillStyle='#ffffff'; sc.fillRect(a-z,b-z,z*2,z*2); }
+  if(L0==='bath'){ const q=(a,b,c,d,k)=>{ sc.fillStyle=k; sc.fillRect(a,b,c,d); }; q(12,FY-5,VW-24,9,'#2b1b4d'); q(13,FY-4,VW-26,7,'#ffffff'); q(13,FY,VW-26,3,'#a9c3e4'); q(158,FY-14,13,9,'#ffd23f'); q(166,FY-20,9,8,'#ffd23f'); q(175,FY-17,4,3,'#ff8a3d'); q(170,FY-18,2,2,'#17102b'); }
   if(A?.rain) for(let i=0;i<34;i++){ sc.fillStyle=i%3?'#9adcff':'#ffffff'; sc.fillRect(72+(i*31)%52,FY-186+((i*47+Math.round(now/3.2))%170),1,6); }
   if(st.asleep&&L0==='bed'){ sc.fillStyle='#0b0830a6'; sc.fillRect(0,0,VW,VH); sc.fillStyle='#ffffff'; const hd=spriteOf({sleep:1}).head; for(let n0=0;n0<2;n0++) [[0,0],[1,0],[2,0],[1,1],[0,2],[1,2],[2,2]].forEach(([a,b])=>sc.fillRect(Math.round(X0+hd.x+12+n0*12+a*(2+n0)),Math.round(wy(hd.top)-8-n0*14-(still?0:slow%10)+b*(2+n0)),2+n0,2+n0)); }
   if(L0==='winter') for(let i=0;i<56;i++){ sc.fillStyle=i%4?'#ffffff':'#e3f1ff'; const z=i%5===0?2:1; sc.fillRect((i*37+Math.round(Math.sin((slow+i*9)*.09)*5)+VW)%VW,(i*61+Math.round(slow*(.7+i%3*.35)))%VH,z,z); }
@@ -615,15 +629,15 @@ const span=ms=>{ const m=Math.max(1,Math.ceil(ms/6e4)); return m>=60?`${Math.flo
 function live(){                                               // the parts of the screen that change every second
   const h=st.hatched, l=levelOf(st.total), lo=need(l), hi=need(l+1), left=Math.max(0,Math.ceil(HATCH-st.warm)), big=h?'Day '+(Math.floor((clock()-st.born)/864e5)+1):Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
   $('today').textContent=big; $('today').style.setProperty('--fs',Math.floor(330/(.6*big.length))+'px'); $('dayLbl').textContent=(h?'together with '+st.name:'until your egg hatches')+(cloud?'':', tap to test');
-  $('bar').style.width=(h?Math.min(100,(st.total-lo)/(hi-lo)*100):Math.min(100,st.warm/HATCH*100))+'%'; $('next').textContent=h?(st.full<=0?'Hungry! Go to the kitchen':`Level ${l+1} in ${l>=FAST?Math.ceil((hi-st.total)/PER_HOUR)+' h':span((hi-st.total)/PER_HOUR*36e5)}`):'Tap the egg to warm it up';
+  $('bar').style.width=(h?Math.min(100,(st.total-lo)/(hi-lo)*100):Math.min(100,st.warm/HATCH*100))+'%'; $('next').textContent=h?(st.angry?'Angry! Give me attention':st.full<=0?'Hungry! Go to the kitchen':`Level ${l+1} in ${l>=FAST?Math.ceil((hi-st.total)/PER_HOUR/speed())+' h':span((hi-st.total)/PER_HOUR/speed()*36e5)}`):'Tap the egg to warm it up';
   $('game').classList.toggle('in',inHouse()); const M={out:st.mood,kitchen:st.full,bath:st.clean,bed:st.energy}, now0=h?room:'out'; document.querySelectorAll('#rooms button').forEach(b=>{ const k=b.dataset.room; b.disabled=!h&&k!=='out'; b.setAttribute('aria-pressed',k===now0); b.classList.toggle('low',M[k]<30); b.querySelector('u i').style.width=(h?M[k]:0)+'%'; b.setAttribute('aria-label',`${{out:'Outside, mood',kitchen:'Kitchen, food',bath:'Bathroom, clean',bed:'Bedroom, energy'}[k]} ${Math.round(M[k])} of 100`); });
-  $('look').textContent=!h?'Surprise!':room==='kitchen'?(st.berries>=BASKET?'Basket full':`Berry in ${span(st.berryAt+RIPEN()-clock())}`):room==='bath'?(st.clean<CARE?'Bath time!':'Squeaky clean'):room==='bed'?(st.asleep?'Shhh, sleeping':st.energy<CARE?'Nap time!':'Wide awake'):l<10?'New look':'';
+  $('look').textContent=!h?'Surprise!':room==='kitchen'?(st.berries>=BASKET?'Basket full':`Berry in ${span(st.berryAt+RIPEN()-clock())}`):room==='bath'?(st.clean>=SHINE?'Sparkling: 50% faster':st.clean<FILTHY?'Filthy: half speed':'Wash me: 50% faster'):room==='bed'?(st.asleep?'Shhh, sleeping':st.energy<CARE?'Nap time!':'Wide awake'):st.clean<FILTHY?'Filthy: half speed':st.clean>=SHINE?'Clean: 50% faster':l<10?'New look':'';
   document.querySelectorAll('[data-act]').forEach(e=>e.hidden=e.dataset.act!==now0); $('actN').textContent=!h?'Play':{out:'Play',kitchen:`Feed ${st.berries}`,bath:'Wash',bed:st.asleep?'Wake':'Sleep'}[room]; $('act').disabled=!h||room==='kitchen'&&!st.berries;
 }
 function show(){
   const h=st.hatched, l=levelOf(st.total), p=PETS[me.species];
   $('petName').textContent=h?st.name:'Mystery egg'; $('who').textContent=me.name; $('purse').textContent=n(st.coins); 
-  $('stage').innerHTML=h?`${STAGES[stageOf(st.total)]} ${p.kind.toLowerCase()}<br>Level ${l}, ${st.asleep?'asleep':st.full<=0?'very hungry':st.full<25?'hungry':st.clean<25?'needs a bath':st.energy<25?'tired':st.mood>=75?'very happy':st.mood>=50?'happy':st.mood>=35?'a bit sad':'sleepy'}`:'What is inside?';
+  $('stage').innerHTML=h?`${STAGES[stageOf(st.total)]} ${p.kind.toLowerCase()}<br>Level ${l}, ${st.asleep?'asleep':st.angry?'angry':st.full<=0?'very hungry':st.full<25?'hungry':st.clean<25?'needs a bath':st.energy<25?'tired':st.mood>=75?'very happy':st.mood>=50?'happy':st.mood>=35?'a bit sad':'sleepy'}`:'What is inside?';
   $('games').disabled=!h; $('playN').textContent=h?'Pet':'Warm'; live();
   { const Q=st.day.goals, D=st.day.done, can=Q.findIndex((x,i)=>!D.includes(i)&&goalNow(x)>=x[1]), i=can>=0?can:Q.findIndex((x,i)=>!D.includes(i)); $('goalTxt').textContent=i<0?'All goals done today':can>=0?'Goal reached!':goalText(Q[i]); $('goalN').textContent=can>=0?'+'+PRIZE[can]:`${D.length} of 3`; $('goalBar').style.width=(i<0?100:Math.min(1,goalNow(Q[i])/Q[i][1])*100)+'%'; }
   $('scene').setAttribute('aria-label',h?`${st.name} the ${p.kind.toLowerCase()}`:'A spotted egg');
@@ -644,15 +658,15 @@ $('tests').hidden=cloud;
 const PURR={fox:'Yip yip!',bunny:'Boing!',cat:'Purrrr…',frog:'Ribbit!',penguin:'Honk honk!',owl:'Hoo-hoo!',hedgehog:'Squeak!',axolotl:'Blub blub!',dragon:'Rawr… purr!',deer:'Mew!'};
 function feedPet(){ pass(); if(newDay()) show(); if(!st.hatched||!st.berries||(A?.type==='feed'&&performance.now()-A.t<2800)) return; if(st.full>=95){ talk('I’m full! Save it for later.'); return; }
   st.berries--; st.full=Math.min(100,st.full+BELLY); st.day.fed++; st.day.top=Math.max(st.day.top||0,st.full); const H=new Date(clock()).getHours(), slot=H<12?0:H<18?1:2; st.day.times=[...new Set([...(st.day.times||[]),slot])]; st.mood=Math.min(100,st.mood+8);
-  go('feed',3600); talk(`${['Yummy!','More please!','Berry good!'][tick%3]} 1 minute faster`); const id=me.id; setTimeout(()=>{ if(me?.id===id){ grow(PER_BERRY); save(); show(); } },st.total+PER_BERRY>=need(levelOf(st.total)+1)?2900:0); save(); show(); }
-function goRoom(k){ if(!st.hatched||k===room) return; if(st.asleep){ st.asleep=false; save(); } room=k; bgOf=''; A=null; hand=null; bits=[]; pass(); show(); frame(); if(k==='kitchen') talk(st.full<50?'I’m hungry!':'Smells good!'); if(k==='bath') talk(st.clean<CARE?'Scrub me!':'Splish splash!'); if(k==='bed') talk(st.energy<CARE?'So sleepy…':'I’m not tired yet'); if(k==='out') talk('Fresh air!'); }
+  go('feed',3600); talk(`${['Yummy!','More please!','Berry good!'][tick%3]} 1 minute faster`); care(); const id=me.id; setTimeout(()=>{ if(me?.id===id){ grow(PER_BERRY); save(); show(); } },st.total+PER_BERRY>=need(levelOf(st.total)+1)?2900:0); save(); show(); }
+function goRoom(k){ if(!st.hatched||k===room) return; if(st.asleep){ st.asleep=false; save(); } room=k; bgOf=''; A=null; hand=null; bits=[]; pass(); show(); frame(); if(st.angry){ talk('Hmpf!'); return; } if(k==='kitchen') talk(st.full<50?'I’m hungry!':'Smells good!'); if(k==='bath') talk(st.clean<CARE?'Scrub me!':'Splish splash!'); if(k==='bed') talk(st.energy<CARE?'So sleepy…':'I’m not tired yet'); if(k==='out') talk('Fresh air!'); }
 function wash(){ if(A?.type==='wash') return; pass(); newDay(); go('wash',5000); A.from=st.clean; talk('Bubbles!'); }
-function washed(){ A.done=true; const late=A.from<CARE; st.clean=100; if(late||!st.day.washed) st.day.washed=(st.day.washed||0)+1; st.mood=Math.min(100,st.mood+(late?12:3)); talk(late?'So fresh! 1 minute faster':'All clean!'); save(); show(); if(late) setTimeout(()=>{ if(st&&!$('pop').open){ grow(PER_BERRY); save(); show(); } },1300); }
-function nap(){ pass(); newDay(); if(st.asleep){ st.asleep=false; talk('Yaaawn…'); } else if(st.energy>95){ talk('I’m not tired!'); return; } else { A=null; st.asleep=true; st.napFrom=st.energy; talk('Good night'); } save(); show(); }
-function ball(){ if(A?.type==='ball') return; pass(); newDay(); st.day.balls=(st.day.balls||0)+1; if(st.day.balls<=8) st.mood=Math.min(100,st.mood+5); go('ball',2400); talk(['Catch!','Wheee!','Again!'][tick%3]); save(); show(); }
+function washed(){ A.done=true; const late=A.from<CARE; st.clean=100; if(late) st.coins+=5; if(late||!st.day.washed) st.day.washed=(st.day.washed||0)+1; st.mood=Math.min(100,st.mood+(late?12:3)); talk(late?'So fresh! +5 coins':'All clean!'); care(); save(); show(); if(late) setTimeout(()=>{ if(st&&!$('pop').open){ grow(PER_BERRY); save(); show(); } },1300); }
+function nap(){ pass(); newDay(); if(st.asleep){ st.asleep=false; talk('Yaaawn…'); care(); } else if(st.energy>95){ talk('I’m not tired!'); return; } else { A=null; st.asleep=true; st.napFrom=st.energy; talk('Good night'); care(); st.tucked=true; } save(); show(); }
+function ball(){ if(A?.type==='ball') return; pass(); newDay(); st.day.balls=(st.day.balls||0)+1; if(st.day.balls<=8) st.mood=Math.min(100,st.mood+5); go('ball',2400); talk(['Catch!','Wheee!','Again!'][tick%3]); care(); save(); show(); }
 $('act').onclick=()=>{ if(!st.hatched) return; ({out:ball,kitchen:feedPet,bath:wash,bed:nap})[room](); };
 $('rooms').onclick=e=>{ const b=e.target.closest('[data-room]'); if(b) goRoom(b.dataset.room); };
-function stroke(){ if($('pop').open) return; newDay(); if(!st.hatched){ st.warm+=TAP; if(pass()){ save(); show(); return; } talk(st.warm>HATCH*.5?'Something moved inside…':'Mmm, warm…'); burst(3,'spark'); save(); live(); return; } if(A&&A.type!=='hop') return; if(st.asleep){ nap(); return; } st.day.petted=(st.day.petted||0)+1; if(st.day.petted<=5) st.mood=Math.min(100,st.mood+3); go('pet',3000); talk(tick%3?PURR[PETS[me.species].id]:'I like you!'); save(); show(); }
+function stroke(){ if($('pop').open) return; newDay(); if(!st.hatched){ st.warm+=TAP; if(pass()){ save(); show(); return; } talk(st.warm>HATCH*.5?'Something moved inside…':'Mmm, warm…'); burst(3,'spark'); save(); live(); return; } if(A&&A.type!=='hop') return; if(st.asleep){ nap(); return; } st.day.petted=(st.day.petted||0)+1; if(st.day.petted<=5) st.mood=Math.min(100,st.mood+3); go('pet',3000); talk(tick%3?PURR[PETS[me.species].id]:'I like you!'); care(); save(); show(); }
 $('play').onclick=stroke;
 { const s=$('scene'), at=e=>{ const b=s.getBoundingClientRect(); return {x:(e.clientX-b.left)/b.width*VW,y:(e.clientY-b.top)/b.height*VH}; }, off=()=>{ hand=null; };
   s.onpointerdown=e=>{ if(st.hatched&&room==='bath') wash(); else stroke(); if(A?.type==='pet'||A?.type==='wash'){ hand=at(e); try{ s.setPointerCapture(e.pointerId) }catch{} } }; s.onpointermove=e=>{ if(hand) hand=at(e); }; s.onpointerup=s.onpointercancel=s.onlostpointercapture=off; }
@@ -660,7 +674,7 @@ $('goals').onclick=e=>{ const i=e.target.dataset.claim; if(i==null) return; if(n
 $('tab-shop').onclick=e=>{ const b=e.target.dataset.buy; if(!b) return; const [k,id]=b.split(':'), it=(k==='hat'?HATS:PLACES).find(x=>x[0]===id);
   if(!st.own.includes(id)){ if(st.coins<it[2]) return; st.coins-=it[2]; st.own.push(id); }
   st[k]=k==='hat'&&st.hat===id?'':id; go('hop',1000); save(); show(); };
-$('tests').onclick=e=>{ if(cloud) return; const t=e.target; if(t.id==='refill') st.berries=BASKET; else if(t.id==='messy'){ st.clean=8; st.energy=15; } else if(t.id==='levelUp'){ $('sheet').close(); if(st.hatched) grow(need(levelOf(st.total)+1)-st.total); else { st.warm=HATCH; pass(); } } else if(t.dataset.hours){ $('sheet').close(); st.shift+=t.dataset.hours*36e5; pass(); talk(`${t.dataset.hours} hours later…`); } else return; newDay(); save(); show(); };
+$('tests').onclick=e=>{ if(cloud) return; const t=e.target; if(t.id==='refill') st.berries=BASKET; else if(t.id==='messy'){ st.clean=8; st.energy=15; } else if(t.id==='cross'){ $('sheet').close(); st.seen=clock()-3*36e5; st.tucked=false; pass(); } else if(t.id==='levelUp'){ $('sheet').close(); if(st.hatched) grow(need(levelOf(st.total)+1)-st.total); else { st.warm=HATCH; pass(); } } else if(t.dataset.hours){ $('sheet').close(); st.shift+=t.dataset.hours*36e5; pass(); talk(`${t.dataset.hours} hours later…`); } else return; newDay(); save(); show(); };
 $('who').onclick=async()=>{ await flush(); if(cloud){ if(dirty){ talk('Not saved yet. Try again soon.'); return; } await sb.auth.signOut(); } leave(); };
 
 // ---------- minigames ----------
@@ -676,7 +690,7 @@ const DAYCAP=60, W=320, H=360, FL=300, fx=$('field').getContext('2d'); let g=nul
 $('menu').innerHTML=Object.entries(GAMES).map(([k,v])=>`<button data-game="${k}"><canvas width="32" height="32"></canvas><b>${v.name}</b><span>${v.text} <em id="best-${k}"></em></span></button>`).join('');
 Object.values(GAMES).forEach((v,i)=>{ const c=$('menu').querySelectorAll('canvas')[i].getContext('2d'); if(v.icon==='gift'){ c.drawImage(PROPS.box,-49,-50); } else c.drawImage(PROPS[v.icon],-48,-48); });
 function menu(){ stop(); $('gTitle').textContent='Games'; $('menuBox').hidden=false; $('stageBox').hidden=true; for(const k in GAMES) $('best-'+k).textContent=st.best?.[k]?`Best: ${st.best[k]}.`:''; const left=Math.max(0,DAYCAP-(st.day.won||0)); $('cap').textContent=left?`You can win ${left} more coins from games today.`:'You have won all of today’s game coins. You can keep playing for a high score.'; }
-$('games').onclick=()=>{ if(!st.hatched) return; newDay(); show(); menu(); $('arcade').showModal(); };
+$('games').onclick=()=>{ if(!st.hatched) return; if(st.angry){ talk('Hmpf! Say sorry first.'); return; } newDay(); show(); menu(); $('arcade').showModal(); };
 $('gClose').onclick=()=>$('arcade').close(); $('arcade').addEventListener('close',()=>{ stop(); if(st) show(); });
 $('menu').onclick=e=>{ const b=e.target.closest('[data-game]'); if(b) begin(b.dataset.game); }; $('again').onclick=()=>begin(g.k); $('others').onclick=menu;
 function stop(){ cancelAnimationFrame(raf); raf=0; if(g) g.live=false; }
@@ -689,7 +703,7 @@ function begin(k){
 function loop(now){ if(!g?.live) return; const dt=Math.min(.05,(now-gone)/1000); gone=now; g.t+=dt; ({catch:tickCatch,run:tickRun,find:tickFind,pop:tickPop,pairs:tickPairs,stack:tickStack})[g.k](dt); if(g.live) raf=requestAnimationFrame(loop); }
 function hud(){ $('hud').textContent=g.k==='catch'?`Score ${g.score}  Time ${Math.ceil(g.time)}  Lives ${g.lives}`:g.k==='run'?`Jumps ${g.score}`:g.k==='pop'?`Popped ${g.score}  Time ${Math.ceil(Math.max(0,g.time))}  Lives ${g.lives}`:g.k==='pairs'?`Pairs ${g.score}  Time ${Math.ceil(Math.max(0,g.time))}`:g.k==='stack'?`Pancakes ${g.score}`:`Round ${g.score+1}`; $('hud').style.whiteSpace='pre'; }
 function finish(title){
-  g.live=false; newDay(); const G=GAMES[g.k], win=Math.min(G.coins(g.score),Math.max(0,DAYCAP-(st.day.won||0))), old=st.best?.[g.k]||0;
+  g.live=false; newDay(); st.seen=clock(); st.tucked=false; const G=GAMES[g.k], win=Math.min(G.coins(g.score),Math.max(0,DAYCAP-(st.day.won||0))), old=st.best?.[g.k]||0;
   st.best={...st.best,[g.k]:Math.max(old,g.score)}; st.day.won=(st.day.won||0)+win; st.day.played=(st.day.played||0)+1; st.coins+=win; st.mood=Math.min(100,st.mood+5); save(); show();
   $('hint').hidden=true; $('over').hidden=false; $('oTitle').textContent=g.score>old?'New high score!':title; $('oText').textContent=`${g.score} ${g.score===1?G.unit.slice(0,-1):G.unit}. ${win?`You won ${win} ${win===1?'coin':'coins'}.`:st.day.won>=DAYCAP?'Today’s game coins are all won.':'No coins this time.'}`; $('over').scrollIntoView({block:'nearest'});
 }
@@ -727,7 +741,7 @@ function tickRun(dt){
 
 function tickPop(dt){
   g.time-=dt; if((g.next-=dt)<=0){ g.next=Math.max(.26,.62-g.t*.013); const bad=Math.random()<Math.min(.34,.14+g.t*.008), z=bad?1.7:1.4+Math.random()*.9; g.items.push({bad,z,x:34+Math.random()*(W-68),y:H+20,v:(74+g.t*3.2+Math.random()*46)*(bad?.85:1),w:Math.random()*6}); }
-  ground(); hero(W/2,FL+22,{happy:g.yum>0?1:0,blink:g.flash>0?1:0,t:Math.floor(g.t*8)%8}); g.yum=Math.max(0,(g.yum||0)-dt); g.flash=Math.max(0,g.flash-dt);
+  ground(); hero(W/2,FL+4,{happy:g.yum>0?1:0,blink:g.flash>0?1:0,t:Math.floor(g.t*8)%8}); g.yum=Math.max(0,(g.yum||0)-dt); g.flash=Math.max(0,g.flash-dt);
   fx.fillStyle='#2b1b4d'; fx.fillRect(28,FL+2,W-56,48); fx.fillStyle='#ffffff'; fx.fillRect(30,FL+4,W-60,44); fx.fillStyle='#dcecff'; fx.fillRect(30,FL+24,W-60,24); fx.fillStyle='#2b1b4d'; fx.fillRect(20,FL-4,W-40,12); fx.fillStyle='#ffffff'; fx.fillRect(22,FL-2,W-44,8);
   g.items=g.items.filter(o=>{ o.y-=o.v*dt; return o.y>-30; }); g.items.forEach(o=>put(o.bad?'spike':'bub',o.x+Math.sin(g.t*2+o.w)*9,o.y,o.z)); (g.rings=(g.rings||[]).filter(o=>(o.t-=dt)>0)).forEach(o=>{ fx.fillStyle='#ffffff'; for(let i=0;i<8;i++){ const a=i*.785, q=18+(.3-o.t)*90; fx.fillRect(o.x+Math.cos(a)*q-2,o.y+Math.sin(a)*q-2,4,4); } });
   pops(dt); hud(); if(g.lives<=0) finish('Ouch, spiky!'); else if(g.time<=0) finish('Time’s up!');
@@ -783,7 +797,7 @@ function tickFind(dt){
   addEventListener('keyup',e=>{ if(g) delete g.keys[e.key]; }); }
 
 // ---------- accounts ----------
-function enter(id,name,species,state){ me={id,name,species}; st=load(state); if(!st.own.includes('winter')){ st.own.push('winter'); if(st.place==='meadow') st.place='winter'; } bgOf=''; bits=[]; A=null; room=st.asleep?'bed':'out'; newDay(); $('gate').hidden=true; $('game').hidden=false; fit(); $('gateMsg').textContent=''; const got=gift(); pass(); save(); note(cloud?'Saved to your account':'Saved in this browser'); show(); frame(); talk(got?'A gift for you: 100 coins!':st.hatched?`Hi ${name}!`:'Tap me to keep me warm'); }
+function enter(id,name,species,state){ me={id,name,species}; st=load(state); if(!st.own.includes('winter')){ st.own.push('winter'); if(st.place==='meadow') st.place='winter'; } bgOf=''; bits=[]; A=null; room=st.asleep?'bed':'out'; newDay(); $('gate').hidden=true; $('game').hidden=false; fit(); $('gateMsg').textContent=''; const got=gift(); pass(); save(); note(cloud?'Saved to your account':'Saved in this browser'); show(); frame(); talk(got?'A gift for you: 100 coins!':st.angry?'You left me all alone!':st.hatched?`Hi ${name}!`:'Tap me to keep me warm'); }
 function leave(){ if($('sheet').open) $('sheet').close(); if($('arcade').open) $('arcade').close(); hand=A=null; me=st=null; dirty=false; clearTimeout(timer); $('game').hidden=true; $('gate').hidden=false; gatePic(); if(!cloud) listPlayers(); }
 function listPlayers(){ const all=box.get().players||{}; $('players').replaceChildren(...Object.entries(all).map(([id,p])=>{ const b=document.createElement('button'), h=p.state.hatched; b.type='button'; b.textContent=`${p.name}: ${h?p.state.name+' the '+PETS[p.species].kind.toLowerCase():'mystery egg'}`; b.onclick=()=>enter(id,p.name,p.species,p.state); return b; })); }
 const roll=()=>{ const a=new Uint32Array(1); do crypto.getRandomValues(a); while(a[0]>=4294967290); return a[0]%10; };
