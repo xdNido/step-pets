@@ -32,45 +32,53 @@ const name = !s ? "Pixel pets" : s.hatched ? (s.name || KINDS[pet.species]) : "M
 
 // ----- pictures are kept on the phone -----
 async function picture(k) { const f = fm.joinPath(dir, k + ".png"); if (fm.fileExists(f)) { const i = fm.readImage(f); if (i) return i; } const i = await new Request(SITE + "widget/" + k + ".png?v=1").loadImage(); fm.writeImage(f, i); return i; }
-async function heads() { const f = fm.joinPath(dir, "heads.json"); if (fm.fileExists(f)) return JSON.parse(fm.readString(f)); const t = await new Request(SITE + "widget/heads.json?v=1").loadString(); JSON.parse(t); fm.writeString(f, t); return JSON.parse(t); }
+async function heads() { const f = fm.joinPath(dir, "heads2.json"); if (fm.fileExists(f)) return JSON.parse(fm.readString(f)); const t = await new Request(SITE + "widget/heads2.json?v=1").loadString(); JSON.parse(t); fm.writeString(f, t); return JSON.parse(t); }
+const canvas = (a, b) => { const d = new DrawContext(); d.size = new Size(a, b); d.respectScreenScale = false; d.opaque = false; return d; };
 
-const w = new ListWidget(); w.url = SITE; w.refreshAfterDate = new Date(Date.now() + 10 * 6e4);
-if (fam.startsWith("accessory")) {                          // Lock Screen: words only
-  if (fam === "accessoryCircular") { const a = w.addText(alert ? "!" : String(level)); a.font = Font.boldRoundedSystemFont(26); a.centerAlignText(); const b = w.addText(alert ? "Pet" : "Level"); b.font = Font.mediumRoundedSystemFont(11); b.centerAlignText(); }
-  else { const a = w.addText(name); a.font = Font.boldRoundedSystemFont(15); a.lineLimit = 1; if (fam !== "accessoryInline") { const b = w.addText(alert || sub); b.font = Font.mediumRoundedSystemFont(13); b.lineLimit = 1; b.minimumScaleFactor = .7; if (s && s.hatched) { const c = w.addText(`Food ${Math.round(s.full)}   Clean ${Math.round(s.clean)}`); c.font = Font.mediumRoundedSystemFont(12); c.lineLimit = 1; c.minimumScaleFactor = .7; } } }
-} else {
-  const size = fam === "small" ? "small" : fam === "medium" ? "medium" : "large", [W, H] = { small: [480, 480], medium: [1020, 480], large: [1020, 1068] }[size];
-  const d = new DrawContext(); d.size = new Size(W, H); d.respectScreenScale = false; d.opaque = true;
-  const col = (h, a) => new Color(h, a === undefined ? 1 : a), pill = (x, y, a, b, r, c) => { const p = new Path(); p.addRoundedRect(new Rect(x, y, a, b), r, r); d.addPath(p); d.setFillColor(c); d.fillPath(); };
-  const text = (t, x, y, a, z, c, bold, al) => { d.setFont(bold ? Font.boldRoundedSystemFont(z) : Font.semiboldRoundedSystemFont(z)); d.setTextColor(c); al === "c" ? d.setTextAlignedCenter() : al === "r" ? d.setTextAlignedRight() : d.setTextAlignedLeft(); d.drawTextInRect(t, new Rect(x, y, a, z * 1.35)); };
-  const fitted = (t, z, room) => Math.min(z, Math.floor(room / Math.max(1, t.length * .64)));
-  d.setFillColor(col("#14103f")); d.fillRect(new Rect(0, 0, W, H));
-  const Z = size === "large" ? 2 : 1, PX0 = size === "small" ? 240 : size === "medium" ? 270 : 510, GY = 3 * { small: 122, medium: 126, large: 226 }[size];
+// Real text and real pictures lie on top of the background, so something always shows, also when iOS takes the background away.
+let w = new ListWidget(); const white = new Color("#ffffff"), soft = new Color("#d0c9fa"), red = new Color("#ff9db0"), gold = new Color("#ffe066");
+const line = (to, t, z, c, bold) => { const e = to.addText(t); e.font = bold ? Font.boldRoundedSystemFont(z) : Font.semiboldRoundedSystemFont(z); e.textColor = c; e.lineLimit = 1; e.minimumScaleFactor = .5; return e; };
+const home = async () => {
+  const size = fam === "small" ? "small" : fam === "medium" ? "medium" : "large", screen = Math.max(Device.screenSize().width, Device.screenSize().height);
+  const S = screen >= 926 ? 170 : screen >= 896 ? 169 : screen >= 840 ? 158 : screen >= 780 ? 155 : screen >= 667 ? 148 : 141, k1 = S / 160;   // the short side of a widget, in points
+  w.backgroundColor = new Color("#2a2466"); w.setPadding(10, 12, 9, 12); let missing = "";
+  try { w.backgroundImage = await picture(`bg2-${s && s.asleep ? "bed" : s ? s.place : "winter"}-${size}`); } catch (e) { missing = "Pictures are on their way"; }
+  let body = null, bw = 0, bh = 0;
   try {
-    const place = s && s.asleep ? "bed" : s ? s.place : "winter"; d.drawImageInRect(await picture(`bg-${place}-${size}`), new Rect(0, 0, W, H));
-    if (s && !s.hatched || !s) d.drawImageInRect(await picture("egg"), new Rect(PX0 - 100 * Z, GY - 142 * Z, 200 * Z, 147 * Z));
+    if (!s || !s.hatched) { body = await picture("egg"); bw = 66; bh = 49; }
     else {
-      const m = sleeping ? "sleep" : s.angry ? "angry" : s.full <= 0 ? "sleep" : s.mood >= 75 && !alert ? "happy" : "ok", k = `${pet.species}-${look}-${m}`, hatted = s.hat && pet.species === 3 && formOf(level) >= 2 ? "-hat" : "";
-      const X = PX0 - 240 * Z, Y = GY - 420 * Z; d.drawImageInRect(await picture(k + hatted), new Rect(X, Y, 480 * Z, 444 * Z));
-      if (s.hat) { const a = (await heads())[k]; d.drawImageInRect(await picture(`hat-${s.hat}-${Math.max(4, a[2])}`), new Rect(X + (a[0] - 30) * 3 * Z, Y + (a[1] + 2 - 40) * 3 * Z, 180 * Z, 168 * Z)); }
+      const m = sleeping ? "sleep" : s.angry ? "angry" : s.full <= 0 ? "sleep" : s.mood >= 75 && !alert ? "happy" : "ok", k = `${pet.species}-${look}-${m}`, a = (await heads())[k], up = s.hat ? 66 : 0;   // room above the head for a hat
+      const x0 = a[3], y0 = Math.max(-up, a[4] - up), d = canvas(a[5] - x0, a[6] - y0); d.drawImageInRect(await picture(k + (s.hat && pet.species === 3 && formOf(level) >= 2 ? "-hat" : "")), new Rect(-x0, -y0, 480, 444));
+      if (s.hat) d.drawImageInRect(await picture(`hat-${s.hat}-${Math.max(4, a[2])}`), new Rect((a[0] - 30) * 3 - x0, (a[1] + 2 - 40) * 3 - y0, 180, 168));
+      body = d.getImage(); bw = (a[5] - x0) / 3; bh = (a[6] - y0) / 3;
     }
-  } catch (e) { text("Pictures are on their way", 30, H / 2 - 20, W - 60, 30, col("#ffffff"), true, "c"); }
-  if (sleeping) { d.setFillColor(col("#0b0830", .5)); d.fillRect(new Rect(0, 0, W, H)); text("Z z z", PX0 + 40 * Z, GY - 230 * Z, 160 * Z, 44 * Z, col("#ffffff"), true); }
-  const bars = s && s.hatched ? [["Food", s.full, "#ff6b86"], ["Clean", s.clean, "#6fd3ff"], ["Rest", s.energy, "#ffe066"]] : s ? [["Warmth", Math.min(100, s.warm / 3), "#ffb14d"]] : [], ink = col("#ffffff"), panel = col("#14103f", .92);
-  const bar = (x, y, a, v, c) => { pill(x, y, a, 15, 7.5, col("#4d47ab")); if (v > 2) pill(x, y, Math.max(15, a * v / 100), 15, 7.5, col(v < 25 ? "#ff8a3d" : c)); };
+  } catch (e) { missing = "Pictures are on their way"; }
+  const show = (to, z, room, wide) => { if (!body) return; const q = Math.min(z, room / bh, wide / bw), e = to.addImage(body); e.imageSize = new Size(Math.round(bw * q), Math.round(bh * q)); return e; };
+  const bars = s && s.hatched ? [["Food", s.full, "#ff6b86"], ["Clean", s.clean, "#6fd3ff"], ["Rest", s.energy, "#ffe066"]] : s ? [["Warmth", Math.min(100, s.warm / 3), "#ffb14d"]] : [];
+  const bar = (v, c, a) => { const d = canvas(a * 3, 18); d.setFillColor(new Color("#ffffff", .28)); d.fillRect(new Rect(0, 0, a * 3, 18)); d.setFillColor(new Color(v < 25 ? "#ff8a3d" : c)); d.fillRect(new Rect(0, 0, Math.round(a * 3 * Math.max(3, v) / 100), 18)); return d.getImage(); };
+  const third = missing || (sleeping ? "Sleeping tight" : s && s.hatched ? `${s.berries} ${s.berries === 1 ? "berry" : "berries"} ready` : "");
   if (size === "medium") {
-    pill(546, 36, 438, 408, 42, panel); text(name, 578, 58, 374, fitted(name, 52, 374), ink, true); text(sub, 578, 124, 374, fitted(sub, 33, 374), col("#d0c9fa"));
-    if (alert) { pill(578, 176, 374, 62, 31, col("#d92f55")); text(alert, 588, 187, 354, fitted(alert, 34, 340), ink, true, "c"); }
-    else if (s && s.hatched) text(sleeping ? "Sleeping tight" : `${s.berries} ${s.berries === 1 ? "berry" : "berries"} ready`, 578, 186, 374, 32, col("#ffe066"), true);
-    bars.forEach(([n, v, c], i) => { const L = s.hatched ? 0 : 40; text(n, 578, 262 + i * 56, 110 + L, 32, ink); bar(690 + L, 277 + i * 56, 262 - L, v, c); });
+    const full = S * 2.13; w.setPadding(0, 0, 0, 0); const row = w.addStack(), left = row.addStack(), right = row.addStack(); row.size = new Size(full, S);
+    left.layoutVertically(); left.size = new Size(full * .52, S); left.addSpacer(); const mid = left.addStack(); mid.size = new Size(full * .52, 0); mid.addSpacer(); show(mid, k1, S * .74, full * .46); mid.addSpacer(); left.addSpacer(S * .19);
+    right.layoutVertically(); right.size = new Size(full * .48, S); right.setPadding(12, 12, 12, 14); const wide = full * .48 - 26;
+    line(right, name, 18, white, true); line(right, sub, 12, soft); right.addSpacer(3); line(right, alert || third || " ", 13, alert ? red : gold, true); right.addSpacer();
+    bars.forEach(([n, v, c], i) => { if (i) right.addSpacer(5); const r = right.addStack(); r.centerAlignContent(); const t = r.addStack(); t.size = new Size(n.length > 5 ? 54 : 40, 15); line(t, n, 12, white); t.addSpacer(); const a = Math.round(wide - (n.length > 5 ? 54 : 40)); r.addImage(bar(v, c, a)).imageSize = new Size(a, 6); });
   } else {
-    const big = size === "large" ? 1.5 : 1; pill(24, 22, size === "large" ? 620 : 432, size === "large" ? 172 : 106, 34, col("#14103f", .8));
-    text(name, 46, 30 * big, (size === "large" ? 580 : 388), fitted(name, 44 * big, 388 * big), ink, true);
-    if (alert) text(alert, 46, 82 * big - 4, 388 * big, fitted(alert, 32 * big, 388 * big), col("#ff9db0"), true); else text(sub, 46, 82 * big - 4, 388 * big, fitted(sub, 30 * big, 388 * big), col("#d0c9fa"));
-    if (bars.length) { const top = H - (size === "large" ? 150 : 98), wide = (W - 48 - 32) / bars.length; pill(24, top, W - 48, size === "large" ? 126 : 78, 30, panel); bars.forEach(([n, v, c], i) => { const x = 42 + i * wide; text(n, x, top + (size === "large" ? 18 : 6), wide - 20, size === "large" ? 42 : 30, ink); bar(x, top + (size === "large" ? 84 : 48), wide - 22, v, c); }); }
+    const L = size === "large", full = L ? S * 2.13 : S, tall = L ? S * 2.23 : S;
+    line(w, name, L ? 24 : 15, white, true); line(w, alert || missing || sub, L ? 15 : 11, alert ? red : soft, !!alert); w.addSpacer();
+    const mid = w.addStack(); mid.addSpacer(); show(mid, L ? k1 * 2 : k1, L ? S * 1.05 : S - 82, full - 24); mid.addSpacer(); w.addSpacer(L ? S * .48 : 4);
+    if (bars.length) { const row = w.addStack(), gap = 8, a = Math.floor((full - 24 - gap * (bars.length - 1)) / bars.length); bars.forEach(([n, v, c], i) => { if (i) row.addSpacer(gap); const q = row.addStack(); q.layoutVertically(); line(q, n, L ? 14 : 10, white); q.addSpacer(2); q.addImage(bar(v, c, a)).imageSize = new Size(a, L ? 8 : 6); }); }
   }
-  w.setPadding(0, 0, 0, 0); w.backgroundImage = d.getImage();
-}
+};
+const lock = () => {                                        // Lock Screen: words only
+  if (fam === "accessoryCircular") { const a = w.addText(alert ? "!" : String(level)); a.font = Font.boldRoundedSystemFont(26); a.centerAlignText(); const b = w.addText(alert ? "Pet" : "Level"); b.font = Font.mediumRoundedSystemFont(11); b.centerAlignText(); return; }
+  const a = w.addText(name); a.font = Font.boldRoundedSystemFont(15); a.lineLimit = 1; if (fam === "accessoryInline") return;
+  const b = w.addText(alert || sub); b.font = Font.mediumRoundedSystemFont(13); b.lineLimit = 1; b.minimumScaleFactor = .7;
+  if (s && s.hatched) { const c = w.addText(`Food ${Math.round(s.full)}   Clean ${Math.round(s.clean)}`); c.font = Font.mediumRoundedSystemFont(12); c.lineLimit = 1; c.minimumScaleFactor = .7; }
+};
+try { fam.startsWith("accessory") ? lock() : await home(); }
+catch (e) { w = new ListWidget(); w.backgroundColor = new Color("#2a2466"); line(w, name, 15, white, true); line(w, sub, 11, soft); const t = w.addText("Problem: " + e); t.font = Font.systemFont(10); t.textColor = red; }
+w.url = SITE; w.refreshAfterDate = new Date(Date.now() + 10 * 6e4);
 if (config.runsInWidget) Script.setWidget(w); else await w.presentSmall();
 Script.complete();
 // END OF PET WIDGET
