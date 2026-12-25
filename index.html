@@ -69,7 +69,7 @@ canvas{image-rendering:pixelated;display:block}.dim{color:var(--dim);font-size:1
   <div id="tab-shop" hidden><h3>Hats</h3><div class="grid" id="hats"></div><h3>Places</h3><div class="grid" id="places"></div></div>
   <div id="tab-pets" hidden><p class="dim" style="margin-bottom:10px">Every level brings a new look. Keep feeding your pet to find out what comes next.</p><div class="grid" id="zoo"></div></div>
   <div id="tab-grow" hidden>
-    <ul><li><b>Time:</b> your pet grows by itself, also while you are away, as long as there is food in its belly.</li><li><b>Feeding:</b> every berry fills the belly and gives extra growth.</li><li><b>Berries:</b> a new one ripens every 2 hours. The basket holds 10.</li><li><b>An empty belly</b> makes your pet sleepy and stops its growth. It never dies or loses levels.</li></ul>
+    <ul><li><b>Time:</b> every level takes about 10 minutes, as long as there is food in the belly. A full belly lasts 30 minutes, also while you are away.</li><li><b>Feeding:</b> every berry fills the belly and gives extra growth.</li><li><b>Berries:</b> a new one ripens every 5 minutes. The basket holds 10.</li><li><b>An empty belly</b> makes your pet sleepy and stops its growth. It never dies or loses levels.</li><li><b>After level 10</b> life is calmer: hunger, berries and levels all slow down.</li></ul>
     <div id="tests"><p class="dim" style="margin-top:14px">Test buttons, for trying the game without waiting. They are only in this test version.</p>
       <div class="row"><button class="hot" id="levelUp">Next level</button><button data-hours="2">+2 hours</button><button data-hours="8">+8 hours</button><button data-hours="24">+1 day</button><button class="plain" id="refill">Fill basket</button></div></div>
     <p class="dim" id="saved" role="status" style="margin-top:12px"></p>
@@ -396,10 +396,12 @@ const HATS=[['bow','Bow',40],['cap','Cap',60],['flower','Flower crown',90],['par
 const PLACES=[['winter','Winter',0],['meadow','Meadow',80],['beach','Beach',100],['candy','Candy hills',180],['space','Starry night',300]];
 // ----- how fast everything goes: change these numbers to tune the game -----
 const HATCH=300, TAP=5;                                      // an egg needs 300 seconds; every tap saves 5
-const need=l=>90*l*(l+1);                                    // growth points for each level: 180, 540, 1080, 1800 ...
-const PER_HOUR=10, PER_BERRY=25;                             // growth from time (only with food in the belly) and from a berry
-const BELLY=12, HUNGER=5;                                    // a berry fills 12 of 100; the belly loses 5 an hour
-const BASKET=10, RIPEN=2*36e5;                               // up to 10 berries, a new one every 2 hours
+const FAST=10;                                               // up to this level everything goes quickly
+const need=l=>l<=FAST?100*l:100*FAST+7200*(l-FAST);          // growth points: 100 a level (about 10 minutes), then about half a day
+const PER_HOUR=500, PER_BERRY=8;                             // growth from time (only with food in the belly) and from a berry
+const BELLY=20, BASKET=10;                                   // a berry fills 20 of 100; the basket holds 10
+const HUNGER=()=>levelOf(st.total)<FAST?200:5;               // the belly loses this much an hour: a full one lasts 30 minutes, later 20 hours
+const RIPEN=()=>levelOf(st.total)<FAST?5*6e4:2*36e5;         // a new berry every 5 minutes, later every 2 hours
 const levelOf=t=>{ let l=0; while(t>=need(l+1)) l++; return l; };
 const stageOf=t=>formOf(levelOf(t));
 
@@ -410,7 +412,9 @@ document.querySelectorAll('[data-ic]').forEach(e=>{ const c=icon(e.dataset.ic), 
 let mem={}, me=null, st=null, sb=null, dirty=false, saving=false, timer=0;
 const box={ get(){ try{ return JSON.parse(localStorage.getItem('steppets')||'null')||mem }catch{ return mem } }, set(v){ mem=v; try{ localStorage.setItem('steppets',JSON.stringify(v)) }catch{} } };
 const clock=()=>Date.now()+(st?.shift||0);
-const fresh=()=>({v:2,total:0,warm:0,full:60,coins:20,berries:5,mood:70,day:null,own:['winter'],hat:'',place:'winter',name:'',hatched:false,born:0,last:Date.now(),berryAt:Date.now(),shift:0});
+const fresh=()=>({v:2,total:0,warm:0,full:60,coins:20,berries:5,mood:70,day:null,own:['winter'],hat:'',place:'winter',name:'',hatched:false,gifts:['g1'],born:0,last:Date.now(),berryAt:Date.now(),shift:0});
+function load(state){ const s=Object.assign(fresh(),upgrade(state)); if(state?.total!==undefined&&!state.gifts) s.gifts=[]; return s; }
+function gift(){ if(st.gifts.includes('g1')) return false; st.gifts.push('g1'); st.coins+=100; return true; }
 function upgrade(s){                                          // saves from the walking version keep their level, pet and things
   if(!s||s.v===2||s.total===undefined) return s||{};
   let l=0; const was=l=>2500*l*(l+1); while(s.total>=was(l+1)) l++; const part=(s.total-was(l))/(was(l+1)-was(l));
@@ -452,8 +456,8 @@ function pass(){                                               // lets the time 
   const t=clock(), ms=Math.min(30*864e5,Math.max(0,t-st.last)); st.last=t;
   if(!st.hatched){ st.warm+=ms/1000; if(st.warm>=HATCH){ hatch(); return true; } return false; }
   let news=false; if(st.berryAt>t) st.berryAt=t;
-  if(st.berries>=BASKET) st.berryAt=t; else { const k=Math.min(BASKET-st.berries,Math.floor((t-st.berryAt)/RIPEN)); if(k>0){ st.berries+=k; st.berryAt+=k*RIPEN; news=true; } }
-  const hrs=ms/36e5, eaten=Math.min(hrs,st.full/HUNGER); st.full=Math.max(0,st.full-hrs*HUNGER); st.mood=Math.max(20,st.mood-(hrs-eaten)*4-eaten*.6);
+  const rip=RIPEN(), hun=HUNGER(); if(st.berries>=BASKET) st.berryAt=t; else { const k=Math.min(BASKET-st.berries,Math.floor((t-st.berryAt)/rip)); if(k>0){ st.berries+=k; st.berryAt=st.berries>=BASKET?t:st.berryAt+k*rip; news=true; } }
+  const hrs=ms/36e5, eaten=Math.min(hrs,st.full/hun); st.full=Math.max(0,st.full-hrs*hun); st.mood=Math.max(20,st.mood-(hrs-eaten)*4-eaten*.6);
   if(grow(eaten*PER_HOUR)) news=true; return news;
 }
 
@@ -549,9 +553,9 @@ const span=ms=>{ const m=Math.max(1,Math.ceil(ms/6e4)); return m>=60?`${Math.flo
 function live(){                                               // the parts of the screen that change every second
   const h=st.hatched, l=levelOf(st.total), lo=need(l), hi=need(l+1), left=Math.max(0,Math.ceil(HATCH-st.warm)), big=h?'Day '+(Math.floor((clock()-st.born)/864e5)+1):Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
   $('today').textContent=big; $('today').style.setProperty('--fs',Math.floor(330/(.6*big.length))+'px'); $('dayLbl').textContent=(h?'together with '+st.name:'until your egg hatches')+(cloud?'':', tap to test');
-  $('bar').style.width=(h?Math.min(100,(st.total-lo)/(hi-lo)*100):Math.min(100,st.warm/HATCH*100))+'%'; $('next').textContent=h?`Level ${l+1} in ${n(Math.ceil(hi-st.total))} growth`:'Tap the egg to warm it up';
+  $('bar').style.width=(h?Math.min(100,(st.total-lo)/(hi-lo)*100):Math.min(100,st.warm/HATCH*100))+'%'; $('next').textContent=h?(st.full<=0?'Feed me so I can grow':`Level ${l+1} in about ${span((hi-st.total)/PER_HOUR*36e5)}`):'Tap the egg to warm it up';
   if($('bellyRow').hidden===h){ $('bellyRow').hidden=$('bellyTrack').hidden=!h; bgOf=''; } $('belly').textContent=st.full>=90?'Belly: full':st.full>=50?'Belly: happy':st.full>=25?'Belly: peckish':st.full>0?'Belly: hungry':'Belly: empty, feed me!'; $('bellyBar').style.width=st.full+'%'; $('bellyBar').classList.toggle('low',st.full<25);
-  $('berryT').textContent=st.berries>=BASKET?'Basket full':`Next berry in ${span(st.berryAt+RIPEN-clock())}`; $('feedN').textContent=`Feed ${st.berries}`; $('feed').setAttribute('aria-label',`Feed, ${st.berries} berries left`); $('feed').disabled=!h||!st.berries;
+  $('berryT').textContent=st.berries>=BASKET?'Basket full':`Next berry in ${span(st.berryAt+RIPEN()-clock())}`; $('feedN').textContent=`Feed ${st.berries}`; $('feed').setAttribute('aria-label',`Feed, ${st.berries} berries left`); $('feed').disabled=!h||!st.berries;
 }
 function show(){
   const h=st.hatched, l=levelOf(st.total), p=PETS[me.species];
@@ -577,7 +581,7 @@ $('tests').hidden=cloud;
 const PURR={fox:'Yip yip!',bunny:'Boing!',cat:'Purrrr…',frog:'Ribbit!',penguin:'Honk honk!',owl:'Hoo-hoo!',hedgehog:'Squeak!',axolotl:'Blub blub!',dragon:'Rawr… purr!',deer:'Mew!'};
 $('feed').onclick=()=>{ pass(); if(newDay()) show(); if(!st.hatched||!st.berries||(A?.type==='feed'&&performance.now()-A.t<2800)) return; if(st.full>=95){ talk('I’m full! Save it for later.'); return; }
   st.berries--; st.full=Math.min(100,st.full+BELLY); st.day.fed++; st.day.top=Math.max(st.day.top||0,st.full); const H=new Date(clock()).getHours(), slot=H<12?0:H<18?1:2; st.day.times=[...new Set([...(st.day.times||[]),slot])]; st.mood=Math.min(100,st.mood+8);
-  go('feed',3600); talk(`${['Yummy!','More please!','Berry good!'][tick%3]} +${PER_BERRY} growth`); const id=me.id; setTimeout(()=>{ if(me?.id===id){ grow(PER_BERRY); save(); show(); } },st.total+PER_BERRY>=need(levelOf(st.total)+1)?2900:0); save(); show(); };
+  go('feed',3600); talk(`${['Yummy!','More please!','Berry good!'][tick%3]} 1 minute faster`); const id=me.id; setTimeout(()=>{ if(me?.id===id){ grow(PER_BERRY); save(); show(); } },st.total+PER_BERRY>=need(levelOf(st.total)+1)?2900:0); save(); show(); };
 function stroke(){ if($('pop').open) return; newDay(); if(!st.hatched){ st.warm+=TAP; if(pass()){ save(); show(); return; } talk(st.warm>HATCH*.5?'Something moved inside…':'Mmm, warm…'); burst(3,'spark'); save(); live(); return; } if(A?.type==='pet'||A?.type==='feed') return; st.day.petted=(st.day.petted||0)+1; if(st.day.petted<=5) st.mood=Math.min(100,st.mood+3); go('pet',3000); talk(tick%3?PURR[PETS[me.species].id]:'I like you!'); save(); show(); }
 $('play').onclick=stroke;
 { const s=$('scene'), at=e=>{ const b=s.getBoundingClientRect(); return {x:(e.clientX-b.left)/b.width*VW,y:(e.clientY-b.top)/b.height*VH}; }, off=()=>{ hand=null; };
@@ -671,7 +675,7 @@ function tickFind(dt){
   addEventListener('keyup',e=>{ if(g) delete g.keys[e.key]; }); }
 
 // ---------- accounts ----------
-function enter(id,name,species,state){ me={id,name,species}; st=Object.assign(fresh(),upgrade(state)); if(!st.own.includes('winter')){ st.own.push('winter'); if(st.place==='meadow') st.place='winter'; } bgOf=''; bits=[]; newDay(); $('gate').hidden=true; $('game').hidden=false; fit(); $('gateMsg').textContent=''; pass(); save(); note(cloud?'Saved to your account':'Saved in this browser'); show(); frame(); talk(st.hatched?`Hi ${name}!`:'Tap me to keep me warm'); }
+function enter(id,name,species,state){ me={id,name,species}; st=load(state); if(!st.own.includes('winter')){ st.own.push('winter'); if(st.place==='meadow') st.place='winter'; } bgOf=''; bits=[]; newDay(); $('gate').hidden=true; $('game').hidden=false; fit(); $('gateMsg').textContent=''; const got=gift(); pass(); save(); note(cloud?'Saved to your account':'Saved in this browser'); show(); frame(); talk(got?'A gift for you: 100 coins!':st.hatched?`Hi ${name}!`:'Tap me to keep me warm'); }
 function leave(){ if($('sheet').open) $('sheet').close(); if($('arcade').open) $('arcade').close(); hand=A=null; me=st=null; dirty=false; clearTimeout(timer); $('game').hidden=true; $('gate').hidden=false; gatePic(); if(!cloud) listPlayers(); }
 function listPlayers(){ const all=box.get().players||{}; $('players').replaceChildren(...Object.entries(all).map(([id,p])=>{ const b=document.createElement('button'), h=p.state.hatched; b.type='button'; b.textContent=`${p.name}: ${h?p.state.name+' the '+PETS[p.species].kind.toLowerCase():'mystery egg'}`; b.onclick=()=>enter(id,p.name,p.species,p.state); return b; })); }
 const roll=()=>{ const a=new Uint32Array(1); do crypto.getRandomValues(a); while(a[0]>=4294967290); return a[0]%10; };
@@ -698,8 +702,8 @@ $('forgot').onclick=async()=>{ const email=$('email').value.trim(); if(!email||!
 
 addEventListener('pagehide',()=>flush());
 document.addEventListener('visibilitychange',async()=>{ if(!me) return; if(document.hidden) return flush();
-  if(cloud&&!dirty&&!saving&&!$('pop').open){ const id=me.id; try{ const r=await sb.from('pets').select('state').eq('user_id',id).maybeSingle(); if(r.data&&!dirty&&!saving&&me?.id===id) st=Object.assign(fresh(),upgrade(r.data.state)); }catch{} }
-  if(me){ const a=pass(), b=newDay(); if(a||b) save(); show(); } });
+  if(cloud&&!dirty&&!saving&&!$('pop').open){ const id=me.id; try{ const r=await sb.from('pets').select('state').eq('user_id',id).maybeSingle(); if(r.data&&!dirty&&!saving&&me?.id===id) st=load(r.data.state); }catch{} }
+  if(me){ const c=gift(), a=pass(), b=newDay(); if(c) talk('A gift for you: 100 coins!'); if(a||b||c) save(); show(); } });
 setInterval(()=>{ if(!me||document.hidden||$('pop').open||$('arcade').open) return; const a=pass(), b=newDay(); if(a||b){ save(); show(); } else live(); },1000);
 
 gatePic();
