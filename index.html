@@ -396,7 +396,7 @@ const HATS=[['bow','Bow',40],['cap','Cap',60],['flower','Flower crown',90],['par
 const PLACES=[['winter','Winter',0],['meadow','Meadow',80],['beach','Beach',100],['candy','Candy hills',180],['space','Starry night',300]];
 // ----- how fast everything goes: change these numbers to tune the game -----
 const HATCH=300, TAP=5;                                      // an egg needs 300 seconds; every tap saves 5
-const need=l=>180*l*(l+1);                                   // growth points for each level: 360, 1080, 2160, 3600 ...
+const need=l=>90*l*(l+1);                                    // growth points for each level: 180, 540, 1080, 1800 ...
 const PER_HOUR=10, PER_BERRY=25;                             // growth from time (only with food in the belly) and from a berry
 const BELLY=12, HUNGER=5;                                    // a berry fills 12 of 100; the belly loses 5 an hour
 const BASKET=10, RIPEN=2*36e5;                               // up to 10 berries, a new one every 2 hours
