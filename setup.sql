@@ -1,4 +1,4 @@
--- Pixel step pets: run this once in Supabase > SQL Editor.
+-- Pixel pets: run this once in Supabase > SQL Editor.
 -- Each account gets one row and one random pet, chosen by the server.
 
 create table public.pets (
