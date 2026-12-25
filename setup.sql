@@ -21,12 +21,21 @@ revoke all on public.pets from anon, authenticated;
 grant select on public.pets to authenticated;
 grant update (state) on public.pets to authenticated;
 
--- Hand out an egg whenever an account is created.
+-- Hand out an egg whenever an account is created: a random animal among those that
+-- the fewest players have, so nobody shares one until all 10 are out.
 create function public.give_egg() returns trigger
 language plpgsql security definer set search_path = '' as $$
+declare pick smallint;
 begin
-  insert into public.pets (user_id, player)
-  values (new.id, coalesce(nullif(left(trim(new.raw_user_meta_data ->> 'player'), 16), ''), 'Player'));
+  perform pg_catalog.pg_advisory_xact_lock(4217);  -- two sign-ups at the same moment take turns
+  select s.n into pick
+  from pg_catalog.generate_series(0, 9) as s(n)
+  left join public.pets p on p.species = s.n
+  group by s.n
+  order by pg_catalog.count(p.user_id), pg_catalog.random()
+  limit 1;
+  insert into public.pets (user_id, player, species)
+  values (new.id, coalesce(nullif(left(trim(new.raw_user_meta_data ->> 'player'), 16), ''), 'Player'), pick);
   return new;
 end $$;
 revoke execute on function public.give_egg() from public, anon, authenticated;
