@@ -844,6 +844,15 @@ $('cloudForm').onsubmit=async e=>{ e.preventDefault(); if(wait||!sb) return; wai
 $('forgot').onclick=async()=>{ const email=$('email').value.trim(); if(!email||!sb){ $('gateMsg').textContent='Type your email first.'; return; } const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}); $('gateMsg').textContent=error?error.message:'If that account exists, a reset link is on its way.'; };
 
 addEventListener('pagehide',()=>flush());
+// a phone can keep an old copy of the game open for days: look for a newer one and load it, at a moment that disturbs nothing
+const VERSION='74eca5b0e2'; let looked=Date.now();
+async function renew(){
+  if(!cloud||Date.now()-looked<6e4) return; looked=Date.now();
+  try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text(), v=t.match(/const VERSION='([^']+)'/)?.[1]; if(!v||v===VERSION||sessionStorage.getItem('renewed')===v) return;
+    if($('pop').open||$('arcade').open||$('sheet').open||A||!me&&($('email').value||$('pass').value)) return; if(me){ await flush(); if(dirty||saving) return; }
+    sessionStorage.setItem('renewed',v); location.reload(); }catch{}
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) renew(); }); setInterval(()=>{ if(!document.hidden) renew(); },3e5);
 document.addEventListener('visibilitychange',async()=>{ if(!me) return; if(document.hidden) return flush();
   if(cloud&&!dirty&&!saving&&!$('pop').open){ const id=me.id; try{ const r=await sb.from('pets').select('state').eq('user_id',id).maybeSingle(); if(r.data&&!dirty&&!saving&&me?.id===id) st=load(r.data.state); }catch{} }
   if(me){ const c=gift(), a=pass(), b=newDay(); if(c) talk('A gift for you: 100 coins!'); if(a||b||c) save(); show(); } });
