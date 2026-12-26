@@ -25,7 +25,7 @@ canvas{image-rendering:pixelated;display:block}.dim{color:var(--dim)}.row{displa
 <style>#gate{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;justify-content:space-between;gap:18px;padding:calc(40px + env(safe-area-inset-top,0px)) 24px 28px}#parade{position:absolute;inset:0;width:100%;height:100%}#gate>*:not(canvas){position:relative}#gate h1{font-size:64px;line-height:.85;text-shadow:0 4px 0 #12123a}#gate .lead{font-size:23px;margin-top:14px;max-width:270px;text-shadow:0 2px 0 #12123a}
 #gate .card{padding:18px 16px}#players{display:grid;gap:14px;margin:16px 4px 0}#players button{text-align:left}#gateMsg{margin-top:18px;text-shadow:0 2px 0 #12123a}#cloudForm label:first-child{margin-top:12px}</style>
 <section id="gate"><canvas id="parade" role="img" aria-label="Three spotted eggs in a snowy valley at dusk"></canvas>
-  <div><h1>Pixel pets</h1><p class="lead">Keep your egg warm. One of ten animals is waiting inside.</p></div>
+  <div><h1>Pixel pets</h1><p class="lead">Keep your egg warm. One of twenty animals is waiting inside.</p></div>
   <div>
   <div class="card" id="localGate" hidden>
     <h2>Who is playing?</h2><p class="dim">Test version: players are saved in this browser only, without passwords.</p>
@@ -1390,7 +1390,7 @@ $('forgot').onclick=async()=>{ const email=$('email').value.trim(); if(!email||!
 
 addEventListener('pagehide',()=>flush());
 // a phone can keep an old copy of the game open for days: look for a newer one and load it, at a moment that disturbs nothing
-const VERSION='9c5ebaac47'; let looked=Date.now();
+const VERSION='4342abcc9d'; let looked=Date.now();
 async function renew(){
   if(!cloud||Date.now()-looked<6e4) return; looked=Date.now();
   try{ const v=(await (await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text()).trim(); if(!/^[0-9a-f]{10}$/.test(v)) return; if(!v||v===VERSION||sessionStorage.getItem('renewed')===v) return;
