@@ -78,7 +78,7 @@ create function public.friends() returns jsonb
 language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_agg(jsonb_build_object('no', p.no, 'me', p.user_id = (select auth.uid()), 'player', p.player, 'species', p.species, 'grown', jsonb_array_length(p.album),
     'sent', (select coalesce(jsonb_agg(g.kind), '[]'::jsonb) from public.gifts g where g.from_user = (select auth.uid()) and g.to_user = p.user_id and g.day = (now() at time zone 'Europe/Oslo')::date),
-    'state', (select coalesce(jsonb_object_agg(e.key, e.value), '{}'::jsonb) from jsonb_each(p.state) e where e.key in ('v','curve','name','hatched','total','hat','place','best','asleep'))) order by p.no), '[]'::jsonb)
+    'state', (select coalesce(jsonb_object_agg(e.key, e.value), '{}'::jsonb) from jsonb_each(p.state) e where e.key in ('v','curve','name','hatched','total','hat','place','best','asleep','deco'))) order by p.no), '[]'::jsonb)
   from public.pets p where (select auth.uid()) is not null;
 $$;
 
@@ -87,7 +87,7 @@ create function public.send_gift(friend int, what text) returns boolean
 language plpgsql security definer set search_path = '' as $$
 declare target uuid; me uuid := (select auth.uid());
 begin
-  if me is null or what not in ('pet', 'berry') then return false; end if;
+  if me is null or what is null or what not in ('pet', 'berry', 'play') then return false; end if;
   select p.user_id into target from public.pets p where p.no = friend and p.user_id <> me;
   if target is null then return false; end if;
   insert into public.gifts (from_user, to_user, kind) values (me, target, what) on conflict do nothing;
@@ -130,3 +130,18 @@ create trigger check_egg before update of state on public.pets for each row exec
 
 revoke execute on function public.friends(), public.send_gift(int, text), public.my_gifts(bigint), public.new_egg(), public.check_egg() from public, anon, authenticated;
 grant execute on function public.friends(), public.send_gift(int, text), public.my_gifts(bigint), public.new_egg() to authenticated;
+
+-- ---------- visits ----------
+alter table public.gifts drop constraint gifts_kind_check;
+alter table public.gifts add constraint gifts_kind_check check (kind in ('pet', 'berry', 'play'));
+alter table public.gifts add column sent_at timestamptz;
+alter table public.gifts alter column sent_at set default now();
+-- The last visits to my own pet.
+create function public.my_news() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_build_object('kind', x.kind, 'from', x.player, 'at', (extract(epoch from coalesce(x.sent_at, x.day::timestamptz)) * 1000)::bigint) order by x.id desc), '[]'::jsonb)
+  from (select g.id, g.kind, g.sent_at, g.day, p.player from public.gifts g join public.pets p on p.user_id = g.from_user
+        where g.to_user = (select auth.uid()) order by g.id desc limit 12) x;
+$$;
+revoke execute on function public.my_news() from public, anon, authenticated;
+grant execute on function public.my_news() to authenticated;
