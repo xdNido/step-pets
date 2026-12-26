@@ -24,3 +24,7 @@ The key in `index.html` is Supabase's publishable key, which is meant to be publ
 ## Home Screen widget
 
 The `widget` folder holds the widget for the Scriptable app: `pet.js` and its pictures. Each player copies a short script from the game (How your pet grows, Home Screen widget). That script loads `widget/pet.js`, so changes here reach every phone. The growth rules are written both in `index.html` and in `widget/pet.js`: change both.
+
+## Pictures
+
+The `art` folder holds the places and rooms (four frames each, 195 by 620 pixels, the ground on row 400) and `atlas.png` with eggs, icons and decorations. `version.txt` tells open games that there is a new version: it must hold the same number as `VERSION` in `index.html`.
