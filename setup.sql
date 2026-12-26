@@ -246,3 +246,16 @@ $$;
 
 revoke execute on function public.pick_animal(int[]), public.buy_egg() from public, anon, authenticated;
 grant execute on function public.buy_egg() to authenticated;
+
+-- ---------- legends ----------
+-- Animals 20 to 25 are legends. One egg in 50 holds one of them; the others hold one of the 20 ordinary animals.
+alter table public.pets drop constraint pets_species_check;
+alter table public.pets add constraint pets_species_check check (species between 0 and 25);
+create or replace function public.pick_animal(had int[]) returns smallint
+language sql volatile set search_path = '' as $$
+  with luck as materialized (select random() < 0.02 as rare)
+  select s.n::smallint from pg_catalog.generate_series(0, 25) as s(n) cross join luck
+  left join (select u.a from public.pets p, unnest(p.team) as u(a)) t on t.a = s.n
+  where s.n <> all (had) and (s.n < 20 or luck.rare)
+  group by s.n, luck.rare order by (luck.rare and s.n >= 20) desc, count(t.a), random() limit 1;
+$$;
