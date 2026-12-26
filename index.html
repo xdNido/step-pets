@@ -79,7 +79,7 @@ canvas{image-rendering:pixelated;display:block}.dim{color:var(--dim);font-size:1
     <p id="copied" role="status"></p><label for="scriptBox">Your script, if the copy button doesn’t work</label><textarea id="scriptBox" readonly rows="4" spellcheck="false"></textarea>
     <p class="dim">The script has your own private code. Anyone who has it can see how your pet is doing, but can’t change anything. Friends copy their own script from their own game. The iPhone decides when the widget updates, often every 15 to 30 minutes.</p></div>
   <div id="tab-grow" hidden>
-    <ul><li><b>Your pet grows only when you care for it.</b> Time alone does nothing. A level takes 100 growth.</li><li><b>Feeding:</b> 10 growth for every berry. It also fills the belly.</li><li><b>Favorite food:</b> every animal loves one of the foods in the kitchen, and it gives 20 growth. Try them to find out which. They cost 5 coins each, berries are free.</li><li><b>Petting:</b> 3 growth, once a minute. You can pet as often as you like. A friend who visits gives your pet 3 growth too.</li><li><b>Minigames:</b> 5 to 12 growth, more for a better score.</li><li><b>Bath:</b> a clean pet gets 50% more growth from everything, and a filthy one only half. A bath when it needs one gives 5 coins.</li><li><b>Bed:</b> a full nap when it is tired gives 5 coins. It takes up to a minute, also while the game is closed.</li><li><b>Berries:</b> a new one ripens every 5 minutes. The basket holds 10, and a full belly lasts 30 minutes.</li><li><b>An empty belly</b> makes your pet sleepy and sad. It never dies or loses levels.</li><li><b>Attention:</b> after 2 hours alone your pet gets angry. It won’t play games, and it gets half the growth until you have cared for it three times. Put it to bed before you leave, and it stays calm for 10 hours.</li><li><b>Something special</b> happens outside now and then: a snowstorm, shooting stars or a visitor. It lasts 3 minutes.</li><li><b>At level 10</b> your pet is fully grown. You can keep it, or let it move to the album and get a new egg.</li><li><b>After level 10</b> a level takes 300 growth, and hunger, dirt, sleep and berries slow down.</li></ul>
+    <ul><li><b>Your pet grows only when you care for it.</b> Time alone does nothing. Levels 1 to 5 take 100 growth each. After that every level takes more: 200, 250, 300, 350 and 400.</li><li><b>Feeding:</b> 10 growth for every berry. It also fills the belly.</li><li><b>Favorite food:</b> every animal loves one of the foods in the kitchen, and it gives 20 growth. Try them to find out which. They cost 5 coins each, berries are free.</li><li><b>Petting:</b> 3 growth, once a minute. You can pet as often as you like. A friend who visits gives your pet 3 growth too.</li><li><b>Minigames:</b> 5 to 12 growth, more for a better score.</li><li><b>Bath:</b> a clean pet gets 50% more growth from everything, and a filthy one only half. A bath when it needs one gives 5 coins.</li><li><b>Bed:</b> a full nap when it is tired gives 5 coins. It takes up to a minute, also while the game is closed.</li><li><b>Berries:</b> a new one ripens every 5 minutes. The basket holds 10, and a full belly lasts 30 minutes.</li><li><b>An empty belly</b> makes your pet sleepy and sad. It never dies or loses levels.</li><li><b>Attention:</b> after 2 hours alone your pet gets angry. It won’t play games, and it gets half the growth until you have cared for it three times. Put it to bed before you leave, and it stays calm for 10 hours.</li><li><b>Something special</b> happens outside now and then: a snowstorm, shooting stars or a visitor. It lasts 3 minutes.</li><li><b>At level 10</b> your pet is fully grown. You can keep it, or let it move to the album and get a new egg.</li><li><b>After level 10</b> a level takes 500 growth, and hunger, dirt, sleep and berries slow down.</li></ul>
     <div id="tests"><p class="dim" style="margin-top:14px">Test buttons, for trying the game without waiting. They are only in this test version.</p>
       <div class="row"><button class="hot" id="levelUp">Next level</button><button data-hours="2">+2 hours</button><button data-hours="8">+8 hours</button><button data-hours="24">+1 day</button><button class="plain" id="refill">Fill basket</button><button class="plain" id="messy">Dirty and tired</button><button class="plain" id="cross">Make it angry</button><button class="plain" id="rich">+500 coins</button><button class="plain" data-ev="storm">Snowstorm</button><button class="plain" data-ev="stars">Shooting stars</button><button class="plain" data-ev="guest">Visitor</button></div></div>
     <button class="hot" id="toWidget" style="margin-top:14px;width:100%" hidden>Home Screen widget</button>
@@ -417,7 +417,9 @@ const PLACES=[['winter','Winter',0],['meadow','Meadow',80],['beach','Beach',100]
 // ----- how fast everything goes: change these numbers to tune the game -----
 const HATCH=300, TAP=5;                                      // an egg needs 300 seconds; every tap saves 5
 const FAST=10;                                               // up to this level everything goes quickly
-const need=l=>l<=FAST?100*l:100*FAST+300*(l-FAST);           // growth points: 100 a level, then 300
+const STEPS=[100,100,100,100,100,200,250,300,350,400], LATER=500;   // growth for each level: 1 to 5 are quick, 6 to 10 take more and more, then 500 each
+const need=l=>{ let t=0; for(let i=0;i<Math.min(l,10);i++) t+=STEPS[i]; return t+Math.max(0,l-10)*LATER; };
+const recurve=t=>{ if(t<=500) return t; const old=l=>l<=10?100*l:1000+300*(l-10); let l=5; while(t>=old(l+1)) l++; return need(l)+(t-old(l))/(old(l+1)-old(l))*(need(l+1)-need(l)); };   // growth saved before levels 6 and up took longer: same level, same part of the way
 const PER_BERRY=10, PER_PET=3, PET_WAIT=6e4;                 // growth comes only from care: a berry, a petting (counts once a minute) and a minigame
 const perGame=(k,score)=>score?Math.round(5+GAMES[k].coins(score)*.7):0;   // 5 to 12 points, more for a better score
 const BELLY=20, BASKET=10;                                   // a berry fills 20 of 100; the basket holds 10
@@ -438,13 +440,13 @@ document.querySelectorAll('[data-ic]').forEach(e=>{ const c=icon(e.dataset.ic), 
 let mem={}, me=null, st=null, sb=null, dirty=false, saving=false, frozen=false, timer=0;
 const box={ get(){ try{ return JSON.parse(localStorage.getItem('steppets')||'null')||mem }catch{ return mem } }, set(v){ mem=v; try{ localStorage.setItem('steppets',JSON.stringify(v)) }catch{} } };
 const clock=()=>Date.now()+(st?.shift||0);
-const fresh=()=>({v:2,total:0,warm:0,full:60,coins:20,berries:5,clean:80,energy:80,asleep:false,napFrom:100,angry:0,tucked:false,seen:Date.now(),mood:70,day:null,own:['winter'],hat:'',place:'winter',name:'',hatched:false,gifts:['g1'],deco:[],food:'berry',favs:[],giftSeen:0,evAt:0,ev:null,eggs:0,born:0,petAt:0,last:Date.now(),berryAt:Date.now(),shift:0});
+const fresh=()=>({v:2,curve:2,total:0,warm:0,full:60,coins:20,berries:5,clean:80,energy:80,asleep:false,napFrom:100,angry:0,tucked:false,seen:Date.now(),mood:70,day:null,own:['winter'],hat:'',place:'winter',name:'',hatched:false,gifts:['g1'],deco:[],food:'berry',favs:[],giftSeen:0,evAt:0,ev:null,eggs:0,born:0,petAt:0,last:Date.now(),berryAt:Date.now(),shift:0});
 function load(state){ const s=Object.assign(fresh(),upgrade(state)); if(state?.total!==undefined&&!state.gifts) s.gifts=[]; return s; }
 function gift(){ if(st.gifts.includes('g1')) return false; st.gifts.push('g1'); st.coins+=100; return true; }
 function upgrade(s){                                          // saves from the walking version keep their level, pet and things
-  if(!s||s.v===2||s.total===undefined) return s||{};
+  if(!s||s.total===undefined) return s||{}; if(s.v===2) return s.curve===2?s:{...s,curve:2,total:recurve(s.total)};
   let l=0; const was=l=>2500*l*(l+1); while(s.total>=was(l+1)) l++; const part=(s.total-was(l))/(was(l+1)-was(l));
-  const {hist,start,...rest}=s, t=Date.now(); return {...rest,v:2,total:Math.round(need(l)+part*(need(l+1)-need(l))),warm:0,full:60,berries:Math.max(5,Math.min(BASKET,s.berries||0)),born:s.hatched?t:0,last:t,berryAt:t,day:null,shift:0};
+  const {hist,start,...rest}=s, t=Date.now(); return {...rest,v:2,curve:2,total:Math.round(need(l)+part*(need(l+1)-need(l))),warm:0,full:60,berries:Math.max(5,Math.min(BASKET,s.berries||0)),born:s.hatched?t:0,last:t,berryAt:t,day:null,shift:0};
 }
 function save(){ dirty=true; if(!cloud) return flush(); note('Saving…'); clearTimeout(timer); timer=setTimeout(flush,700); }
 async function flush(){
@@ -780,7 +782,7 @@ function drawEvent(now,slow,back){
 }
 
 // ---------- friends ----------
-const safe=q=>{ const z=q.state||{}, total=Math.max(0,Math.min(1e6,Number(z.total)||0)); return { no:q.no, me:q.me, player:String(q.player||'Player').slice(0,16), species:PETS[q.species]?q.species:0, hatched:z.hatched===true, name:String(z.name||'').slice(0,14), level:levelOf(total), hat:HATS.some(x=>x[0]===z.hat)?z.hat:'', place:PLACES.some(x=>x[0]===z.place)?z.place:'winter', best:z.best||{}, asleep:z.asleep===true, grown:Number(q.grown)||0, sent:Array.isArray(q.sent)?q.sent:[] }; };
+const safe=q=>{ const z=q.state||{}, t0=Math.max(0,Math.min(1e6,Number(z.total)||0)), total=z.curve===2?t0:recurve(t0); return { no:q.no, me:q.me, player:String(q.player||'Player').slice(0,16), species:PETS[q.species]?q.species:0, hatched:z.hatched===true, name:String(z.name||'').slice(0,14), level:levelOf(total), hat:HATS.some(x=>x[0]===z.hat)?z.hat:'', place:PLACES.some(x=>x[0]===z.place)?z.place:'winter', best:z.best||{}, asleep:z.asleep===true, grown:Number(q.grown)||0, sent:Array.isArray(q.sent)?q.sent:[] }; };
 const el=(tag,text,cls)=>{ const e=document.createElement(tag); if(text!=null) e.textContent=text; if(cls) e.className=cls; return e; };
 async function pals(){
   const id=me.id; if(!$('pals').children.length) $('pals').replaceChildren(el('p','Looking for your friends…','dim'));
@@ -961,7 +963,7 @@ $('forgot').onclick=async()=>{ const email=$('email').value.trim(); if(!email||!
 
 addEventListener('pagehide',()=>flush());
 // a phone can keep an old copy of the game open for days: look for a newer one and load it, at a moment that disturbs nothing
-const VERSION='3397112e1c'; let looked=Date.now();
+const VERSION='56fbbd6a83'; let looked=Date.now();
 async function renew(){
   if(!cloud||Date.now()-looked<6e4) return; looked=Date.now();
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text(), v=t.match(/const VERSION='([^']+)'/)?.[1]; if(!v||v===VERSION||sessionStorage.getItem('renewed')===v) return;

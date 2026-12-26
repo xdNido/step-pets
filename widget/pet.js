@@ -17,10 +17,11 @@ if (!pet && bad === "No connection" && fm.fileExists(saved)) pet = JSON.parse(fm
 
 stage("got pet " + (pet ? "yes" : bad));
 // ----- let the time since the last save go by, with the same rules as the game -----
-const FAST = 10, need = l => l <= FAST ? 100 * l : 100 * FAST + 300 * (l - FAST), levelOf = t => { let l = 0; while (t >= need(l + 1)) l++; return l; };
+const FAST = 10, STEPS = [100, 100, 100, 100, 100, 200, 250, 300, 350, 400], need = l => STEPS.slice(0, l).reduce((a, b) => a + b, 0) + Math.max(0, l - 10) * 500, levelOf = t => { let l = 0; while (t >= need(l + 1)) l++; return l; };
 const formOf = l => l >= 10 ? 4 : l >= 5 ? 3 : l >= 3 ? 2 : l >= 1 ? 1 : 0;
 function later(s, t) {
   s = Object.assign({ total: 0, warm: 0, full: 60, clean: 80, energy: 80, mood: 70, berries: 0, angry: 0, last: t, seen: t, berryAt: t, hat: "", place: "winter" }, s);
+  if (s.curve !== 2 && s.total > 500) { const old = l => l <= 10 ? 100 * l : 1000 + 300 * (l - 10); let l = 5; while (s.total >= old(l + 1)) l++; s.total = need(l) + (s.total - old(l)) / (old(l + 1) - old(l)) * (need(l + 1) - need(l)); }   // saved before levels 6 and up took longer
   const min = Math.max(0, Math.min(30 * 1440, (t - s.last) / 6e4)); if (!s.hatched) { s.warm += min * 60; return s; }
   const parts = Math.min(1500, Math.ceil(min)), h = parts ? min / parts / 60 : 0;
   for (let i = 0; i < parts; i++) { const f = levelOf(s.total) < FAST;
