@@ -4,6 +4,8 @@ A pixel-art pet game for phones. Play it at **https://xdnido.github.io/step-pets
 
 - Every account hatches one random pet out of ten.
 - The pet grows only from feeding, petting and minigames, and looks different at every level up to 10.
+- Players see each other's pets, can pet them and leave a berry once a day, and share high scores. Everybody with an account counts as a friend.
+- At level 10 a player can get an egg with a new animal; the old pet moves to the album.
 - There is a kitchen, a bathroom and a bedroom, and six minigames.
 - If its belly is empty it gets sleepy and stops growing, but it never dies or loses levels.
 

@@ -56,3 +56,75 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function public.widget_pet(text) from public;
 grant execute on function public.widget_pet(text) to anon, authenticated;
+
+-- ---------- friends, gifts and new eggs ----------
+alter table public.pets add column no int generated always as identity unique;      -- what other players know a pet by
+alter table public.pets add column album jsonb not null default '[]'::jsonb;        -- the grown pets; only the server changes it
+
+create table public.gifts (
+  id        bigint generated always as identity primary key,
+  from_user uuid not null references auth.users (id) on delete cascade,
+  to_user   uuid not null references auth.users (id) on delete cascade,
+  kind      text not null check (kind in ('pet', 'berry')),
+  day       date not null default (now() at time zone 'Europe/Oslo')::date,
+  unique (from_user, to_user, kind, day), check (from_user <> to_user)
+);
+create index gifts_to_user on public.gifts (to_user, id);
+alter table public.gifts enable row level security;
+revoke all on public.gifts from anon, authenticated;                                -- only through the functions below
+
+-- Every pet as other players may see it: no email, no coins, no account id.
+create function public.friends() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_build_object('no', p.no, 'me', p.user_id = (select auth.uid()), 'player', p.player, 'species', p.species, 'grown', jsonb_array_length(p.album),
+    'sent', (select coalesce(jsonb_agg(g.kind), '[]'::jsonb) from public.gifts g where g.from_user = (select auth.uid()) and g.to_user = p.user_id and g.day = (now() at time zone 'Europe/Oslo')::date),
+    'state', (select coalesce(jsonb_object_agg(e.key, e.value), '{}'::jsonb) from jsonb_each(p.state) e where e.key in ('v','name','hatched','total','hat','place','best','asleep'))) order by p.no), '[]'::jsonb)
+  from public.pets p where (select auth.uid()) is not null;
+$$;
+
+-- One petting and one berry for each friend each day. True if it was sent.
+create function public.send_gift(friend int, what text) returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare target uuid; me uuid := (select auth.uid());
+begin
+  if me is null or what not in ('pet', 'berry') then return false; end if;
+  select p.user_id into target from public.pets p where p.no = friend and p.user_id <> me;
+  if target is null then return false; end if;
+  insert into public.gifts (from_user, to_user, kind) values (me, target, what) on conflict do nothing;
+  return found;
+end $$;
+
+create function public.my_gifts(after bigint) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', x.id, 'kind', x.kind, 'from', x.player) order by x.id), '[]'::jsonb)
+  from (select g.id, g.kind, p.player from public.gifts g join public.pets p on p.user_id = g.from_user
+        where g.to_user = (select auth.uid()) and g.id > after order by g.id limit 100) x;
+$$;
+
+-- A pet at level 10 moves to the album, and an animal that the player has not had yet takes its place, as an egg.
+create function public.new_egg() returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare p public.pets; pick smallint; t bigint := (extract(epoch from now()) * 1000)::bigint;
+begin
+  select * into p from public.pets where user_id = (select auth.uid()) for update;
+  if p.user_id is null or coalesce((p.state ->> 'total')::numeric, 0) < 1000 or p.state ->> 'hatched' is distinct from 'true' then return null; end if;
+  select s.n into pick from generate_series(0, 9) as s(n)
+  where s.n <> p.species and not exists (select 1 from jsonb_array_elements(p.album) a where (a ->> 'species')::int = s.n) order by random() limit 1;
+  if pick is null then return null; end if;
+  update public.pets set species = pick,
+    album = p.album || jsonb_build_object('species', p.species, 'name', left(p.state ->> 'name', 14), 'total', p.state -> 'total'),
+    state = p.state || jsonb_build_object('total', 0, 'warm', 0, 'hatched', false, 'name', '', 'born', 0, 'full', 60, 'clean', 80, 'energy', 80, 'mood', 70, 'asleep', false, 'angry', 0, 'tucked', false, 'hat', '', 'petAt', 0, 'ev', null, 'last', t, 'seen', t, 'eggs', jsonb_array_length(p.album) + 1)
+  where user_id = p.user_id returning * into p;
+  return jsonb_build_object('species', p.species, 'state', p.state, 'album', p.album);
+end $$;
+
+-- A phone that still holds the old pet can't save it over the new egg.
+create function public.check_egg() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if coalesce((new.state ->> 'eggs')::int, 0) <> jsonb_array_length(new.album) then raise exception 'old pet'; end if;
+  return new;
+end $$;
+create trigger check_egg before update of state on public.pets for each row execute function public.check_egg();
+
+revoke execute on function public.friends(), public.send_gift(int, text), public.my_gifts(bigint), public.new_egg(), public.check_egg() from public, anon, authenticated;
+grant execute on function public.friends(), public.send_gift(int, text), public.my_gifts(bigint), public.new_egg() to authenticated;
