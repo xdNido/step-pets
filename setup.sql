@@ -4,7 +4,7 @@
 create table public.pets (
   user_id    uuid primary key references auth.users (id) on delete cascade,
   player     text not null,
-  species    smallint not null default floor(random() * 10) check (species between 0 and 9),
+  species    smallint not null default floor(random() * 20) check (species between 0 and 19),
   state      jsonb not null default '{}'::jsonb check (pg_column_size(state) < 20000),
   created_at timestamptz not null default now()
 );
@@ -22,14 +22,14 @@ grant select on public.pets to authenticated;
 grant update (state) on public.pets to authenticated;
 
 -- Hand out an egg whenever an account is created: a random animal among those that
--- the fewest players have, so nobody shares one until all 10 are out.
+-- the fewest players have, so nobody shares one until all 20 are out.
 create function public.give_egg() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare pick smallint;
 begin
   perform pg_catalog.pg_advisory_xact_lock(4217);  -- two sign-ups at the same moment take turns
   select s.n into pick
-  from pg_catalog.generate_series(0, 9) as s(n)
+  from pg_catalog.generate_series(0, 19) as s(n)
   left join public.pets p on p.species = s.n
   group by s.n
   order by pg_catalog.count(p.user_id), pg_catalog.random()
@@ -110,7 +110,7 @@ begin
   grown := coalesce((p.state ->> 'total')::numeric, 0);
   if p.state ->> 'curve' is distinct from '2' then grown := case when grown >= 1000 then 2000 + (grown - 1000) / 300 * 500 else 0 end; end if;   -- saved when level 10 took 1000
   if p.user_id is null or grown < 2000 or p.state ->> 'hatched' is distinct from 'true' then return null; end if;
-  select s.n into pick from generate_series(0, 9) as s(n)
+  select s.n into pick from generate_series(0, 19) as s(n)
   where s.n <> p.species and not exists (select 1 from jsonb_array_elements(p.album) a where (a ->> 'species')::int = s.n) order by random() limit 1;
   if pick is null then return null; end if;
   update public.pets set species = pick,
