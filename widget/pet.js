@@ -4,7 +4,7 @@ const fm = FileManager.local(), dir = fm.joinPath(fm.documentsDirectory(), "pixe
 const KINDS = ["Fox","Bunny","Cat","Frog","Penguin","Owl","Hedgehog","Axolotl","Dragon","Deer","Mammoth","Turtle","Red panda","Moon moth","Jellyfish","Phoenix","Star horse","Bat","Capybara","Sky serpent","Eclipse wolf","Abyss manta","Magma bull","Thunder ram","Sun scarab","Winter swan"], STAGES = ["Baby","Kid","Teen","Adult","Legend"];
 const fam = config.widgetFamily || "small";
 // How far the last run came, sent along with the next one (never the name or the code). It shows where a blank widget stopped.
-const V = "w9", stageFile = fm.joinPath(dir, `stage-${config.runsInWidget ? "widget" : "app"}.txt`); let before = "first"; try { if (fm.fileExists(stageFile)) before = fm.readString(stageFile); } catch (e) {}
+const V = "w10", stageFile = fm.joinPath(dir, `stage-${config.runsInWidget ? "widget" : "app"}.txt`); let before = "first"; try { if (fm.fileExists(stageFile)) before = fm.readString(stageFile); } catch (e) {}
 const stage = t => { try { fm.writeString(stageFile, `${V} ${fam} ${t}`); } catch (e) {} }; stage("started");
 
 // ----- the pet, from the server or from the last time it worked -----
@@ -48,7 +48,7 @@ const name = !s ? "Pixel pets" : s.hatched ? (s.name || KINDS[pet.species]) : "M
 
 // ----- pictures are kept on the phone -----
 async function picture(k) { const f = fm.joinPath(dir, k + ".png"); if (fm.fileExists(f)) { const i = fm.readImage(f); if (i) return i; } const i = await new Request(SITE + "widget/" + k + ".png?v=1").loadImage(); fm.writeImage(f, i); return i; }
-async function heads() { const f = fm.joinPath(dir, "heads6.json"); if (fm.fileExists(f)) return JSON.parse(fm.readString(f)); const t = await new Request(SITE + "widget/heads6.json?v=1").loadString(); JSON.parse(t); fm.writeString(f, t); return JSON.parse(t); }
+async function heads() { const f = fm.joinPath(dir, "heads7.json"); if (fm.fileExists(f)) return JSON.parse(fm.readString(f)); const t = await new Request(SITE + "widget/heads7.json?v=1").loadString(); JSON.parse(t); fm.writeString(f, t); return JSON.parse(t); }
 const canvas = (a, b) => { const d = new DrawContext(); d.size = new Size(a, b); d.respectScreenScale = false; d.opaque = false; return d; };
 
 // Real text and real pictures lie on top of the background, so something always shows, also when iOS takes the background away.
@@ -63,7 +63,7 @@ const home = async () => {
   try {
     if (!s || !s.hatched) { body = await picture("egg3"); bw = 60; bh = 78; }
     else {
-      const m = sleeping ? "sleep" : s.angry ? "angry" : s.full <= 0 ? "sleep" : s.mood >= 75 && !alert ? "happy" : "ok", k = `${pet.species === 6 ? "r" : "q"}${pet.species}-${look}-${m}`, a = (await heads())[k], up = s.hat ? 66 : 0;   // room above the head for a hat
+      const m = sleeping ? "sleep" : s.angry ? "angry" : s.full <= 0 ? "sleep" : s.mood >= 75 && !alert ? "happy" : "ok", k = `u${pet.species}-${look}-${m}`, a = (await heads())[k], up = s.hat ? 66 : 0;   // room above the head for a hat
       const x0 = a[3], y0 = Math.max(-up, a[4] - up), d = canvas(a[5] - x0, a[6] - y0); d.drawImageInRect(await picture(k + (s.hat && pet.species === 3 && formOf(level) >= 2 ? "-hat" : "")), new Rect(-x0, -y0, 480, 444));
       if (s.hat) d.drawImageInRect(await picture(`hat-${s.hat}-${Math.max(4, a[2])}`), new Rect((a[0] - 30) * 3 - x0, (a[1] + 2 - 40) * 3 - y0, 180, 168));
       body = d.getImage(); bw = (a[5] - x0) / 3; bh = (a[6] - y0) / 3;
