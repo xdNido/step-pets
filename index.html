@@ -1494,7 +1494,7 @@ const GAMES={
   stack:{name:'Pancake tower',icon:'cake',text:'Drop each pancake right on the pile.',hint:'Tap to drop, or press space. A perfect drop keeps the pancake whole.',coins:s=>Math.min(10,Math.floor(s/2)),unit:'pancakes'},
   find:{name:'Where am I?',icon:'gift',text:'Follow the box your pet hides in.',hint:'Watch the boxes, then tap one. Keys 1, 2 and 3 work too.',coins:s=>Math.min(10,s*2),unit:'rounds'},
 };
-const DAYCAP=60, W=320, H=360, FL=300, fx=$('field').getContext('2d'); let g=null, raf=0, gone=0, gbg=null;
+const DAYCAP=500, W=320, H=360, FL=300, fx=$('field').getContext('2d'); let g=null, raf=0, gone=0, gbg=null;
 $('menu').innerHTML=Object.entries(GAMES).map(([k,v])=>`<button data-game="${k}"><canvas width="32" height="32"></canvas><b>${v.name}</b><span>${v.text} <em id="best-${k}"></em></span></button>`).join('');
 Object.values(GAMES).forEach((v,i)=>{ const c=$('menu').querySelectorAll('canvas')[i].getContext('2d'); if(v.icon==='gift'){ c.drawImage(PROPS.box,-49,-50); } else c.drawImage(PROPS[v.icon],-48,-48); });
 function menu(){ stop(); $('gTitle').textContent='Games'; $('menuBox').hidden=false; $('stageBox').hidden=true; for(const k in GAMES) $('best-'+k).textContent=st.best?.[k]?`Best: ${st.best[k]}.`:''; const left=Math.max(0,DAYCAP-(st.day.won||0)); $('cap').textContent=left?`You can win ${left} more coins from games today.`:'You have won all of today’s game coins. You can keep playing for a high score.'; }
@@ -1634,7 +1634,7 @@ $('forgot').onclick=async()=>{ const email=$('email').value.trim(); if(!email||!
 
 addEventListener('pagehide',()=>flush());
 // a phone can keep an old copy of the game open for days: look for a newer one and load it, at a moment that disturbs nothing
-const VERSION='f9e9ed4df8'; let looked=Date.now();
+const VERSION='d3030c0d7f'; let looked=Date.now();
 async function renew(){
   if(!cloud||Date.now()-looked<6e4) return; looked=Date.now();
   try{ const v=(await (await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text()).trim(); if(!/^[0-9a-f]{10}$/.test(v)) return; if(!v||v===VERSION||sessionStorage.getItem('renewed')===v) return;
