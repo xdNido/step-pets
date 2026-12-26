@@ -4,7 +4,7 @@ const fm = FileManager.local(), dir = fm.joinPath(fm.documentsDirectory(), "pixe
 const KINDS = ["Fox","Bunny","Cat","Frog","Penguin","Owl","Hedgehog","Axolotl","Dragon","Deer","Mammoth","Turtle","Red panda","Moon moth","Jellyfish","Phoenix","Star horse","Bat","Capybara","Sky serpent"], STAGES = ["Baby","Kid","Teen","Adult","Legend"];
 const fam = config.widgetFamily || "small";
 // How far the last run came, sent along with the next one (never the name or the code). It shows where a blank widget stopped.
-const V = "w7", stageFile = fm.joinPath(dir, `stage-${config.runsInWidget ? "widget" : "app"}.txt`); let before = "first"; try { if (fm.fileExists(stageFile)) before = fm.readString(stageFile); } catch (e) {}
+const V = "w8", stageFile = fm.joinPath(dir, `stage-${config.runsInWidget ? "widget" : "app"}.txt`); let before = "first"; try { if (fm.fileExists(stageFile)) before = fm.readString(stageFile); } catch (e) {}
 const stage = t => { try { fm.writeString(stageFile, `${V} ${fam} ${t}`); } catch (e) {} }; stage("started");
 
 // ----- the pet, from the server or from the last time it worked -----
@@ -19,6 +19,7 @@ stage("got pet " + (pet ? "yes" : bad));
 // ----- let the time since the last save go by, with the same rules as the game -----
 const FAST = 10, STEPS = [100, 100, 100, 100, 100, 200, 250, 300, 350, 400], need = l => STEPS.slice(0, l).reduce((a, b) => a + b, 0) + Math.max(0, l - 10) * 500, levelOf = t => { let l = 0; while (t >= need(l + 1)) l++; return l; };
 const formOf = l => l >= 10 ? 4 : l >= 5 ? 3 : l >= 3 ? 2 : l >= 1 ? 1 : 0;
+let basket = 10, ripen = 0;                                  // more pets: more berries, and more room for them
 function later(s, t) {
   s = Object.assign({ total: 0, warm: 0, full: 60, clean: 80, energy: 80, mood: 70, berries: 0, angry: 0, last: t, seen: t, berryAt: t, hat: "", place: "winter" }, s);
   if (s.curve !== 2 && s.total > 500) { const old = l => l <= 10 ? 100 * l : 1000 + 300 * (l - 10); let l = 5; while (s.total >= old(l + 1)) l++; s.total = need(l) + (s.total - old(l)) / (old(l + 1) - old(l)) * (need(l + 1) - need(l)); }   // saved before levels 6 and up took longer
@@ -28,11 +29,21 @@ function later(s, t) {
     s.full = Math.max(0, s.full - h * (f ? 200 : 5)); s.clean = Math.max(0, s.clean - h * (f ? 100 : 4));
     if (s.asleep) { s.energy = Math.min(100, s.energy + h * 6000); if (s.energy >= 100) s.asleep = false; } else s.energy = Math.max(0, s.energy - h * (f ? 70 : 5)); }
   if (!s.angry && t - s.seen > (s.tucked ? 10 : 2) * 36e5) s.angry = 3;
-  s.berries = Math.min(10, s.berries + Math.floor(Math.max(0, t - s.berryAt) / (levelOf(s.total) < FAST ? 3e5 : 72e5))); return s;
+  s.berries = Math.min(basket, s.berries + Math.floor(Math.max(0, t - s.berryAt) / (ripen || (levelOf(s.total) < FAST ? 3e5 : 72e5)))); return s;
 }
-const s = pet ? later(pet.state, Date.now()) : null, level = s ? levelOf(s.total) : 0, look = Math.min(10, level);
+const needs = q => !q ? "" : !q.hatched ? (q.warm >= 300 ? "Ready to hatch!" : "") : q.asleep && !q.angry ? "" : q.angry ? "Angry!" : q.full <= 0 ? "So hungry!" : q.full < 25 ? "Hungry" : q.clean < 15 ? "Filthy!" : q.energy < 20 ? "Tired" : q.clean < 40 ? "Needs a bath" : "";
+// with several pets, the widget shows the one that needs you most, or else the one you played with last
+let s = null, more = "";
+if (pet) {
+  const rest = Array.isArray(pet.others) ? pet.others.filter(o => o && o.state && KINDS[o.species]) : [], here = [pet, ...rest].filter(o => o.state.hatched);
+  basket = 10 + 5 * rest.length; if (rest.length) ripen = (!here.length || here.some(o => (o.state.total || 0) < need(FAST)) ? 3e5 : 72e5) / Math.max(1, here.length);
+  const now = Date.now(), all = [{ species: pet.species, s: later(pet.state, now) }]; for (const o of rest) all.push({ species: o.species, s: Object.assign(later(Object.assign({}, o.state, { curve: 2 }), now), { place: all[0].s.place, berries: all[0].s.berries }) });
+  const rank = q => ["Angry!", "So hungry!", "Filthy!", "Hungry", "Tired", "Needs a bath", "Ready to hatch!"].indexOf(needs(q)) >>> 0, best = all.reduce((a, b) => rank(b.s) < rank(a.s) ? b : a), also = all.filter(q => q !== best && needs(q.s)).length;
+  s = best.s; pet = Object.assign({}, pet, { species: best.species }); if (also) more = ` (+${also} more)`;
+}
+const level = s ? levelOf(s.total) : 0, look = Math.min(10, level);
 const sleeping = s && s.asleep && !s.angry; const ready = s && !s.hatched && s.warm >= 300;
-const alert = !s ? "" : !s.hatched ? (ready ? "Ready to hatch!" : "") : sleeping ? "" : s.angry ? "Angry!" : s.full <= 0 ? "So hungry!" : s.full < 25 ? "Hungry" : s.clean < 15 ? "Filthy!" : s.energy < 20 ? "Tired" : s.clean < 40 ? "Needs a bath" : "";
+const alert = needs(s) ? needs(s) + more : "";
 const name = !s ? "Pixel pets" : s.hatched ? (s.name || KINDS[pet.species]) : "Mystery egg", sub = !s ? bad : s.hatched ? `${STAGES[formOf(level)]} ${KINDS[pet.species].toLowerCase()}, level ${level}` : ready ? "Open the game" : "Keep it warm";
 
 // ----- pictures are kept on the phone -----
